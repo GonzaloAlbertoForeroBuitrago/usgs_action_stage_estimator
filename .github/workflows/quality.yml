@@ -1,0 +1,135 @@
+name: Quality checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Python 3.11 quality and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      QUALITY_DIST: ${{ runner.temp }}/quality-dist
+      QUALITY_CHECKOUT: ${{ github.workspace }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source without persisted credentials
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install development tools and local package
+        run: python -m pip install -e '.[dev]' 'ruff==0.17.6'
+      - name: Record runtime and dependency versions
+        run: |
+          python --version
+          python -m ruff --version
+          python -m pip freeze
+      - name: Check formatting without edits
+        run: python -m ruff format --check src scripts tests
+      - name: Check lint without fixes
+        run: python -m ruff check --output-format=github src scripts tests
+      - name: Run portable tests (four legacy data tests remain local)
+        run: |
+          echo "CI excludes only tests/test_e03_regression.py: four historical E03 cases require private local files."
+          echo "All 142 baseline tests remain mandatory locally; no missing-fixture failure is converted into a pass."
+          python -m pytest -q tests/ --ignore=tests/test_e03_regression.py
+      - name: Build without uploading
+        run: python -m build --outdir "$QUALITY_DIST"
+      - name: Validate package metadata
+        run: python -m twine check "$QUALITY_DIST"/*.whl "$QUALITY_DIST"/*.tar.gz
+      - name: Check artifact contents and record hashes
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          import tarfile
+          import tomllib
+          import zipfile
+
+          root = Path.cwd()
+          project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+          version = project["version"]
+          files = Path(os.environ["QUALITY_DIST"])
+          wheels = sorted(files.glob("*.whl"))
+          sdists = sorted(files.glob("*.tar.gz"))
+          assert len(wheels) == len(sdists) == 1, "Expected exactly one wheel and sdist"
+          assert wheels[0].name == f"usgs_action_stage_estimator-{version}-py3-none-any.whl"
+          assert sdists[0].name == f"usgs_action_stage_estimator-{version}.tar.gz"
+
+          with zipfile.ZipFile(wheels[0]) as archive:
+              wheel_names = archive.namelist()
+          with tarfile.open(sdists[0], "r:gz") as archive:
+              sdist_names = archive.getnames()
+
+          required_wheel = {
+              "usgs_action_stage_estimator/e03_recurrence.py",
+              "usgs_action_stage_estimator/e03_recurrent_stage.py",
+              "usgs_action_stage_estimator/reference_validation.py",
+              "usgs_action_stage_estimator/data/action_stage_references.parquet",
+              "usgs_action_stage_estimator/data/action_stage_references.metadata.json",
+          }
+          assert required_wheel <= set(wheel_names), "Missing package code/reference data"
+          prefix = f"usgs_action_stage_estimator-{version}/"
+          required_source = {
+              "CHANGELOG.md", "README.md", "MANIFEST.in", "pyproject.toml",
+              "docs/V15_RESULTS.md", "docs/RECURRENT_STAGE_METHOD.md",
+              "docs/RECURRENT_RUNNER_RESUME.md", "docs/DEVELOPMENT_RELEASE_POLICY.md",
+              "scripts/run_national_e03_recurrent_stage.py",
+              "scripts/check_e03_recurrent_stage_regression.py",
+          }
+          assert {prefix + p for p in required_source} <= set(sdist_names), "Missing source documentation/runners"
+          for name in wheel_names + sdist_names:
+              parts = PurePosixPath(name).parts
+              assert not {"tmp_work", "outputs", "archive", ".git", "__pycache__"}.intersection(parts), name
+              assert not name.endswith((".pyc", ".log")), name
+
+          report = {
+              "project": project["name"], "version": version,
+              "artifacts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in wheels + sdists},
+              "wheel_members": wheel_names, "sdist_members": sdist_names,
+          }
+          (files / "artifact_inventory.json").write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report["artifacts"], indent=2))
+          print("Artifact contents and hashes: PASS")
+          PY
+      - name: Test the wheel in a separate clean environment
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          venv = Path(os.environ["RUNNER_TEMP"]) / "quality-wheel-env"
+          subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+          python = venv / "bin" / "python"
+          wheel, = Path(os.environ["QUALITY_DIST"]).glob("*.whl")
+          subprocess.run([str(python), "-m", "pip", "install", "--disable-pip-version-check", str(wheel)], check=True)
+          subprocess.run([str(python), "-m", "pip", "check"], check=True)
+          smoke = 'import importlib.metadata as metadata\nfrom importlib.resources import files\nimport os\nfrom pathlib import Path\nimport sys\nimport tomllib\n\ncheckout = Path(os.environ["QUALITY_CHECKOUT"]).resolve()\nexpected = tomllib.loads((checkout / "pyproject.toml").read_text())["project"]["version"]\nimport usgs_action_stage_estimator as package\n\nlocation = Path(package.__file__).resolve()\nassert location.is_relative_to(Path(sys.prefix).resolve()), location\nassert not location.is_relative_to(checkout / "src"), "Imported the checkout rather than the wheel"\nassert metadata.version("usgs-action-stage-estimator") == expected\nassert package.RECURRENT_STAGE_METHODOLOGY_VERSION == "E03-RS-V15-p50-d50-top3-RI-v1"\nfor name in ("estimate_recurrent_stage", "get_action_stage", "assess_stage_reference_scale"):\n    assert callable(getattr(package, name)), name\nfor name in ("action_stage_references.parquet", "action_stage_references.metadata.json"):\n    assert files(package).joinpath("data", name).is_file(), name\nqc = package.assess_stage_reference_scale([1.0, 2.0, 3.0, 4.0], 100.0)\nassert qc["diagnostic_status"] == "reference_scale_review_required"\nprint("Installed wheel version:", expected)\nprint("Imported wheel path:", location)\nprint("Public API, packaged data, and QC smoke: PASS")\n'
+          subprocess.run([str(python), "-I", "-c", smoke], cwd=os.environ["RUNNER_TEMP"], check=True)
+          PY
+      - name: Confirm checks did not rewrite tracked files
+        run: |
+          git diff --exit-code
