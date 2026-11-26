@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
-from .identifiers import validate_site_id
-
 import math
-from pathlib import Path
 from importlib.resources import files
+from pathlib import Path
 
 import pandas as pd
 
-from .noaa_api import (
-    NOAAAPIError,
-    fetch_noaa_gauge,
-    normalize_noaa_gauge,
-)
+from .identifiers import validate_site_id
+from .noaa_api import NOAAAPIError, fetch_noaa_gauge, normalize_noaa_gauge
 
 
 def _stage_number(value):
@@ -25,10 +20,7 @@ def _stage_number(value):
 
 
 def get_action_stage(
-    site_id: str,
-    reference_table: str | Path | None = None,
-    *,
-    timeout: float = 20.0,
+    site_id: str, reference_table: str | Path | None = None, *, timeout: float = 20.0
 ) -> dict:
     """Retrieve NOAA Action Stage and historical compatibility evidence.
 
@@ -38,9 +30,9 @@ def get_action_stage(
     site_id = validate_site_id(site_id)
 
     if reference_table is None:
-        resource = files(
-            "usgs_action_stage_estimator"
-        ).joinpath("data/action_stage_references.parquet")
+        resource = files("usgs_action_stage_estimator").joinpath(
+            "data/action_stage_references.parquet"
+        )
 
         with resource.open("rb") as file:
             references = pd.read_parquet(file)
@@ -64,9 +56,7 @@ def get_action_stage(
     missing = required - set(references.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing reference columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing reference columns: {sorted(missing)}")
 
     ids = references["site_id"].astype("string")
 
@@ -104,17 +94,13 @@ def get_action_stage(
     result["historical_action_stage_ft"] = _stage_number(
         record["action_stage_original_ft"]
     )
-    result["historical_validation_status"] = record[
-        "validation_status"
-    ]
+    result["historical_validation_status"] = record["validation_status"]
 
     lid = record["nws_lid"]
 
     if pd.isna(lid) or not str(lid).strip():
         result["status"] = "mapping_unavailable"
-        result["message"] = (
-            "No NWS location identifier is available for this station."
-        )
+        result["message"] = "No NWS location identifier is available for this station."
         return result
 
     lid = str(lid).strip().upper()
@@ -122,52 +108,40 @@ def get_action_stage(
 
     try:
         payload = fetch_noaa_gauge(lid, timeout=timeout)
-        normalized = normalize_noaa_gauge(
-            payload,
-            expected_usgs_id=site_id,
-        )
+        normalized = normalize_noaa_gauge(payload, expected_usgs_id=site_id)
     except NOAAAPIError as exc:
         result["status"] = "api_error"
         result["message"] = str(exc)
         return result
 
-    result.update({
-        "reference_source": normalized["reference_source"],
-        "retrieved_at_utc": normalized["retrieved_at_utc"],
-        "flood_categories": normalized["flood_categories"],
-        "vertical_datum": normalized["vertical_datum"],
-        "historical_crests": normalized["historical_crests"],
-        "flood_impacts": normalized["flood_impacts"],
-    })
+    result.update(
+        {
+            "reference_source": normalized["reference_source"],
+            "retrieved_at_utc": normalized["retrieved_at_utc"],
+            "flood_categories": normalized["flood_categories"],
+            "vertical_datum": normalized["vertical_datum"],
+            "historical_crests": normalized["historical_crests"],
+            "flood_impacts": normalized["flood_impacts"],
+        }
+    )
 
     action = normalized["flood_categories"]["action"]["stage_ft"]
 
     if action is None:
         result["status"] = "reference_unavailable"
-        result["message"] = (
-            "NOAA returned no valid Action Stage for this station."
-        )
+        result["message"] = "NOAA returned no valid Action Stage for this station."
         return result
 
     result["action_stage_ft"] = action
 
-    historical = _stage_number(
-        record["validated_action_stage_ft"]
-    )
+    historical = _stage_number(record["validated_action_stage_ft"])
 
     eligible = record["reference_eligible"]
 
-    is_eligible = (
-        pd.notna(eligible)
-        and str(eligible).strip().lower() == "true"
-    )
+    is_eligible = pd.notna(eligible) and str(eligible).strip().lower() == "true"
 
     # Agreement is a consistency check, not a new datum validation.
-    if (
-        is_eligible
-        and historical is not None
-        and abs(action - historical) <= 0.01
-    ):
+    if is_eligible and historical is not None and abs(action - historical) <= 0.01:
         result["status"] = "historically_compatible"
         result["message"] = (
             "Current NOAA Action Stage agrees with the previously "

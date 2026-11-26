@@ -13,7 +13,6 @@ import pandas as pd
 
 from .identifiers import validate_site_id
 
-
 REFERENCE_COLUMNS = [
     "site_id",
     "state",
@@ -40,23 +39,15 @@ def _boolean_flag(series: pd.Series) -> pd.Series:
     """Preserve missing values in nullable boolean fields."""
     normalized = series.astype("string").str.strip().str.lower()
 
-    invalid = (
-        normalized.notna()
-        & ~normalized.isin(["true", "false"])
-    )
+    invalid = normalized.notna() & ~normalized.isin(["true", "false"])
 
     if invalid.any():
         raise ValueError("Unexpected boolean flag value.")
 
-    return normalized.map({
-        "true": True,
-        "false": False,
-    }).astype("boolean")
+    return normalized.map({"true": True, "false": False}).astype("boolean")
 
 
-def clean_action_stage_references(
-    source_csv: str | Path,
-) -> pd.DataFrame:
+def clean_action_stage_references(source_csv: str | Path) -> pd.DataFrame:
     """Clean reference metadata without estimating Action Stage."""
 
     source_csv = Path(source_csv)
@@ -64,24 +55,16 @@ def clean_action_stage_references(
     if not source_csv.is_file():
         raise FileNotFoundError(source_csv)
 
-    data = pd.read_csv(
-        source_csv,
-        dtype={"site_id": "string"},
-    )
+    data = pd.read_csv(source_csv, dtype={"site_id": "string"})
 
     missing = set(REFERENCE_COLUMNS) - set(data.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing reference columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing reference columns: {sorted(missing)}")
 
     data = data[REFERENCE_COLUMNS].copy()
 
-    data["site_id"] = data["site_id"].map(
-        validate_site_id,
-        na_action="ignore",
-    )
+    data["site_id"] = data["site_id"].map(validate_site_id, na_action="ignore")
 
     if data["site_id"].isna().any():
         raise ValueError("Missing station identifiers.")
@@ -104,14 +87,9 @@ def clean_action_stage_references(
         "latitude",
         "longitude",
     ]:
-        data[column] = pd.to_numeric(
-            data[column],
-            errors="coerce",
-        )
+        data[column] = pd.to_numeric(data[column], errors="coerce")
 
-    valid_reference = np.isfinite(
-        data["action_stage_corrected_ft"]
-    )
+    valid_reference = np.isfinite(data["action_stage_corrected_ft"])
 
     eligible = (
         data["reference_compatible"].fillna(False)
@@ -121,19 +99,15 @@ def clean_action_stage_references(
 
     data["reference_eligible"] = eligible.astype(bool)
 
-    data["validated_action_stage_ft"] = (
-        data["action_stage_corrected_ft"]
-        .where(data["reference_eligible"])
+    data["validated_action_stage_ft"] = data["action_stage_corrected_ft"].where(
+        data["reference_eligible"]
     )
 
     return data.sort_values("site_id").reset_index(drop=True)
 
 
 def assess_stage_reference_scale(
-    stage_ft,
-    action_stage_ft: float,
-    *,
-    margin_ft: float = 10.0,
+    stage_ft, action_stage_ft: float, *, margin_ft: float = 10.0
 ) -> dict:
     """Diagnose whether Action Stage is on a plausible observed stage scale.
 
@@ -183,14 +157,9 @@ def assess_stage_reference_scale(
     if not np.isfinite(margin) or margin < 0:
         raise ValueError("margin_ft must be finite and nonnegative.")
 
-    values = pd.to_numeric(
-        pd.Series(stage_ft, dtype="object"),
-        errors="coerce",
-    )
+    values = pd.to_numeric(pd.Series(stage_ft, dtype="object"), errors="coerce")
 
-    values = values.loc[
-        np.isfinite(values.to_numpy(dtype=float))
-    ].astype(float)
+    values = values.loc[np.isfinite(values.to_numpy(dtype=float))].astype(float)
 
     base = {
         "action_stage_ft": action,
@@ -213,23 +182,15 @@ def assess_stage_reference_scale(
     if values.empty:
         return base
 
-    quantiles = values.quantile(
-        [0.01, 0.05, 0.50, 0.95, 0.99]
-    )
+    quantiles = values.quantile([0.01, 0.05, 0.50, 0.95, 0.99])
 
     stage_min = float(values.min())
     stage_max = float(values.max())
     stage_median = float(quantiles.loc[0.50])
 
-    inside = bool(
-        stage_min <= action <= stage_max
-    )
+    inside = bool(stage_min <= action <= stage_max)
 
-    inside_margin = bool(
-        stage_min - margin
-        <= action
-        <= stage_max + margin
-    )
+    inside_margin = bool(stage_min - margin <= action <= stage_max + margin)
 
     if inside:
         status = "inside_observed_stage_range"
@@ -238,23 +199,21 @@ def assess_stage_reference_scale(
     else:
         status = "reference_scale_review_required"
 
-    base.update({
-        "stage_min_ft": stage_min,
-        "stage_q01_ft": float(quantiles.loc[0.01]),
-        "stage_q05_ft": float(quantiles.loc[0.05]),
-        "stage_median_ft": stage_median,
-        "stage_q95_ft": float(quantiles.loc[0.95]),
-        "stage_q99_ft": float(quantiles.loc[0.99]),
-        "stage_max_ft": stage_max,
-        "stage_range_ft": stage_max - stage_min,
-        "action_minus_stage_median_ft": (
-            action - stage_median
-        ),
-        "action_within_observed_minmax": inside,
-        "action_within_observed_minmax_plus_margin": (
-            inside_margin
-        ),
-        "diagnostic_status": status,
-    })
+    base.update(
+        {
+            "stage_min_ft": stage_min,
+            "stage_q01_ft": float(quantiles.loc[0.01]),
+            "stage_q05_ft": float(quantiles.loc[0.05]),
+            "stage_median_ft": stage_median,
+            "stage_q95_ft": float(quantiles.loc[0.95]),
+            "stage_q99_ft": float(quantiles.loc[0.99]),
+            "stage_max_ft": stage_max,
+            "stage_range_ft": stage_max - stage_min,
+            "action_minus_stage_median_ft": (action - stage_median),
+            "action_within_observed_minmax": inside,
+            "action_within_observed_minmax_plus_margin": (inside_margin),
+            "diagnostic_status": status,
+        }
+    )
 
     return base

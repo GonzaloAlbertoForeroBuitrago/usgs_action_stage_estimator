@@ -5,29 +5,21 @@ import json
 import pandas as pd
 import pytest
 
-from usgs_action_stage_estimator.station_inventory import (
-    build_station_inventory,
-)
+from usgs_action_stage_estimator.station_inventory import build_station_inventory
 
 
 def test_inventory_with_and_without_reference(tmp_path):
     processing = tmp_path / "processing"
     reference_path = tmp_path / "references.csv"
 
-    for site_id, count in [
-        ("08165500", 120),
-        ("08165501", 80),
-    ]:
+    for site_id, count in [("08165500", 120), ("08165501", 80)]:
         station = processing / "TEXAS" / site_id
         station.mkdir(parents=True)
 
         manifest = {
             "schema_version": 1,
             "package": "usgs-stage-peaks",
-            "parameters": {
-                "max_interval_minutes": 60,
-                "baseflow_alpha": 0.987,
-            },
+            "parameters": {"max_interval_minutes": 60, "baseflow_alpha": 0.987},
             "counts": {
                 "observations": 1000,
                 "segments": 3,
@@ -37,37 +29,36 @@ def test_inventory_with_and_without_reference(tmp_path):
             },
         }
 
-        (station / "processing_manifest.json").write_text(
-            json.dumps(manifest)
-        )
+        (station / "processing_manifest.json").write_text(json.dumps(manifest))
 
-    references = pd.DataFrame([{
-        "site_id": "08165500",
-        "action_stage_original_ft": 12.0,
-        "action_stage_corrected_ft": 12.0,
-        "reference_compatible": True,
-        "action_comparison_eligible": True,
-        "validation_status": "reference_compatible",
-        "correction_applied": False,
-        "nws_lid": "TEST1",
-        "station_name": "Test station",
-        "latitude": 30.0,
-        "longitude": -98.0,
-        "state": "TEXAS",
-        "inventory_action_stage_ft": 12.0,
-        "noaa_minus_usgs_ft": 0.0,
-        "harmonization_status": "recent_offset_applied",
-        "qc_status": "stable_recent_offset",
-        "vertical_datum": "NAVD88",
-        "source": "synthetic_test",
-    }])
+    references = pd.DataFrame(
+        [
+            {
+                "site_id": "08165500",
+                "action_stage_original_ft": 12.0,
+                "action_stage_corrected_ft": 12.0,
+                "reference_compatible": True,
+                "action_comparison_eligible": True,
+                "validation_status": "reference_compatible",
+                "correction_applied": False,
+                "nws_lid": "TEST1",
+                "station_name": "Test station",
+                "latitude": 30.0,
+                "longitude": -98.0,
+                "state": "TEXAS",
+                "inventory_action_stage_ft": 12.0,
+                "noaa_minus_usgs_ft": 0.0,
+                "harmonization_status": "recent_offset_applied",
+                "qc_status": "stable_recent_offset",
+                "vertical_datum": "NAVD88",
+                "source": "synthetic_test",
+            }
+        ]
+    )
 
     references.to_csv(reference_path, index=False)
 
-    inventory = build_station_inventory(
-        processing,
-        reference_path,
-    )
+    inventory = build_station_inventory(processing, reference_path)
 
     assert len(inventory) == 2
     assert inventory["site_id"].is_unique
@@ -86,7 +77,4 @@ def test_inventory_with_and_without_reference(tmp_path):
 
 def test_missing_processing_directory(tmp_path):
     with pytest.raises(FileNotFoundError):
-        build_station_inventory(
-            tmp_path / "missing",
-            tmp_path / "references.csv",
-        )
+        build_station_inventory(tmp_path / "missing", tmp_path / "references.csv")

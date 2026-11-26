@@ -32,14 +32,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .e03_recurrence import (
-    analyze_recurrence,
-)
+from .e03_recurrence import analyze_recurrence
 
-
-METHODOLOGY_VERSION = (
-    "E03-RS-V15-p50-d50-top3-RI-v1"
-)
+METHODOLOGY_VERSION = "E03-RS-V15-p50-d50-top3-RI-v1"
 
 WIDTH_RULE = "p50"
 DERIVATIVE_QUANTILE = 0.50
@@ -47,9 +42,7 @@ HEIGHT_GATE = "top3"
 SCORE_RULE = "recurrence_intensity"
 
 
-def prepare_scores(
-    candidates: pd.DataFrame,
-) -> pd.DataFrame:
+def prepare_scores(candidates: pd.DataFrame) -> pd.DataFrame:
     """Create the allowlisted V15 scoring features.
 
     No reference-stage or error column is retained or accepted.
@@ -65,95 +58,38 @@ def prepare_scores(
     ]
 
     if candidates.empty:
-        return pd.DataFrame(
-            columns=(
-                columns
-                + [
-                    "R",
-                    "I",
-                    "F",
-                    "recurrence_intensity",
-                ]
-            )
-        )
+        return pd.DataFrame(columns=(columns + ["R", "I", "F", "recurrence_intensity"]))
 
-    missing = (
-        set(columns)
-        - set(candidates.columns)
-    )
+    missing = set(columns) - set(candidates.columns)
 
     if missing:
-        raise ValueError(
-            "Incomplete V15 candidate schema: "
-            f"{sorted(missing)}"
-        )
+        raise ValueError(f"Incomplete V15 candidate schema: {sorted(missing)}")
 
-    frame = candidates[
-        columns
-    ].copy()
+    frame = candidates[columns].copy()
 
-    frame["R"] = (
-        frame["joint_events"]
-        / frame[
-            "joint_events"
-        ].max()
-    )
+    frame["R"] = frame["joint_events"] / frame["joint_events"].max()
 
-    frame["I"] = frame[
-        "joint_intensity_at_stage_median"
-    ]
+    frame["I"] = frame["joint_intensity_at_stage_median"]
 
-    frame["F"] = (
-        frame["joint_events"]
-        / frame[
-            "events_exposed_at_height"
-        ]
-    )
+    frame["F"] = frame["joint_events"] / frame["events_exposed_at_height"]
 
-    frame[
-        "recurrence_intensity"
-    ] = (
-        frame["R"]
-        * frame["I"]
-    )
+    frame["recurrence_intensity"] = frame["R"] * frame["I"]
 
-    return frame.sort_values(
-        [
-            "height_ft",
-            "concentration_rank",
-        ],
-        kind="stable",
-    )
+    return frame.sort_values(["height_ft", "concentration_rank"], kind="stable")
 
 
-def select_v15_candidate(
-    candidates: pd.DataFrame,
-) -> tuple[pd.Series | None, int]:
+def select_v15_candidate(candidates: pd.DataFrame) -> tuple[pd.Series | None, int]:
     """Select the frozen V15 top-3 recurrence-intensity candidate."""
-    prepared = prepare_scores(
-        candidates
-    )
+    prepared = prepare_scores(candidates)
 
     if prepared.empty:
         return None, 0
 
-    considered = prepared.tail(
-        3
-    )
+    considered = prepared.tail(3)
 
     winner = considered.sort_values(
-        [
-            "recurrence_intensity",
-            "joint_events",
-            "height_ft",
-            "concentration_rank",
-        ],
-        ascending=[
-            False,
-            False,
-            False,
-            True,
-        ],
+        ["recurrence_intensity", "joint_events", "height_ft", "concentration_rank"],
+        ascending=[False, False, False, True],
         kind="stable",
     ).iloc[0]
 
@@ -161,11 +97,7 @@ def select_v15_candidate(
 
 
 def estimate_recurrent_stage(
-    peak_candidates_path,
-    filtered_stage_path,
-    *,
-    state: str,
-    site_id: str,
+    peak_candidates_path, filtered_stage_path, *, state: str, site_id: str
 ) -> dict[str, Any]:
     """Estimate one reference-free recurrent dynamic stage.
 
@@ -185,15 +117,11 @@ def estimate_recurrent_stage(
         evidence is insufficient or station processing is invalid.
     """
     base = {
-        "methodology_version": (
-            METHODOLOGY_VERSION
-        ),
+        "methodology_version": (METHODOLOGY_VERSION),
         "state": str(state),
         "site_id": str(site_id),
         "width_rule": WIDTH_RULE,
-        "derivative_quantile": (
-            DERIVATIVE_QUANTILE
-        ),
+        "derivative_quantile": (DERIVATIVE_QUANTILE),
         "height_gate": HEIGHT_GATE,
         "score_rule": SCORE_RULE,
         "status": "",
@@ -227,15 +155,9 @@ def estimate_recurrent_stage(
         )
     except Exception as exc:
         result = base.copy()
-        result["status"] = (
-            "invalid_input"
-        )
-        result["error_type"] = (
-            type(exc).__name__
-        )
-        result["message"] = str(
-            exc
-        )
+        result["status"] = "invalid_input"
+        result["error_type"] = type(exc).__name__
+        result["message"] = str(exc)
         return result
 
     result = base.copy()
@@ -248,99 +170,39 @@ def estimate_recurrent_stage(
         "regions",
         "concentrations",
     ):
-        result[key] = analysis[
-            key
-        ]
+        result[key] = analysis[key]
 
-    thresholds = analysis.get(
-        "thresholds", {}
-    )
+    thresholds = analysis.get("thresholds", {})
 
-    result[
-        "first_threshold_ft_hr"
-    ] = thresholds.get(
-        "first_threshold",
-        np.nan,
-    )
+    result["first_threshold_ft_hr"] = thresholds.get("first_threshold", np.nan)
 
-    result[
-        "second_threshold_ft_hr"
-    ] = thresholds.get(
-        "second_threshold",
-        np.nan,
-    )
+    result["second_threshold_ft_hr"] = thresholds.get("second_threshold", np.nan)
 
-    if analysis[
-        "status"
-    ] != "candidate":
-        result["status"] = analysis[
-            "status"
-        ]
+    if analysis["status"] != "candidate":
+        result["status"] = analysis["status"]
         return result
 
-    winner, considered = (
-        select_v15_candidate(
-            analysis[
-                "candidates"
-            ]
-        )
-    )
+    winner, considered = select_v15_candidate(analysis["candidates"])
 
     if winner is None:
-        result["status"] = (
-            "no_candidate"
-        )
+        result["status"] = "no_candidate"
         return result
 
-    result.update({
-        "status": "candidate",
-        "estimated_stage_ft": float(
-            winner[
-                "height_ft"
-            ]
-        ),
-        "selected_rank": int(
-            winner[
-                "concentration_rank"
-            ]
-        ),
-        "joint_events": int(
-            winner[
-                "joint_events"
-            ]
-        ),
-        "events_exposed_at_height": int(
-            winner[
-                "events_exposed_at_height"
-            ]
-        ),
-        "considered": int(
-            considered
-        ),
-        "R": float(
-            winner["R"]
-        ),
-        "I": float(
-            winner["I"]
-        ),
-        "F": float(
-            winner["F"]
-        ),
-        "selection_score": float(
-            winner[
-                "recurrence_intensity"
-            ]
-        ),
-        "first_value_ft_hr_median": float(
-            winner[
-                "first_value_ft_hr_median"
-            ]
-        ),
-        "second_value_ft_hr_median": float(
-            winner[
-                "second_value_ft_hr_median"
-            ]
-        ),
-    })
+    result.update(
+        {
+            "status": "candidate",
+            "estimated_stage_ft": float(winner["height_ft"]),
+            "selected_rank": int(winner["concentration_rank"]),
+            "joint_events": int(winner["joint_events"]),
+            "events_exposed_at_height": int(winner["events_exposed_at_height"]),
+            "considered": int(considered),
+            "R": float(winner["R"]),
+            "I": float(winner["I"]),
+            "F": float(winner["F"]),
+            "selection_score": float(winner["recurrence_intensity"]),
+            "first_value_ft_hr_median": float(winner["first_value_ft_hr_median"]),
+            "second_value_ft_hr_median": float(winner["second_value_ft_hr_median"]),
+        }
+    )
 
     return result

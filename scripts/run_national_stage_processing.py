@@ -1,16 +1,16 @@
 """Run resumable national USGS stage processing with v0.3.1."""
 
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
+
+import usgs_stage_peaks
 
 from usgs_action_stage_estimator.national_stage_processing import (
     PROCESSING_PARAMETERS,
     discover_stage_sources,
     process_stage_inventory,
 )
-
-import usgs_stage_peaks
 
 
 def main():
@@ -42,10 +42,7 @@ def main():
 
     start = time.perf_counter()
 
-    results = process_stage_inventory(
-        inventory,
-        output_root,
-    )
+    results = process_stage_inventory(inventory, output_root)
 
     print("\n=== FINAL STATUS ===", flush=True)
     print(results["status"].value_counts(dropna=False), flush=True)
@@ -57,11 +54,7 @@ def main():
     )
 
     failures = results.loc[
-        ~results["status"].isin([
-            "completed",
-            "already_completed",
-            "empty_input",
-        ])
+        ~results["status"].isin(["completed", "already_completed", "empty_input"])
     ]
 
     if not failures.empty:

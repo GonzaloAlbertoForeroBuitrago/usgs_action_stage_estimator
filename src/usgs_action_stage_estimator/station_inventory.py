@@ -6,19 +6,17 @@ Action Stage reference metadata. It does not estimate thresholds.
 
 from __future__ import annotations
 
-from .identifiers import validate_site_id
-
 import json
 from pathlib import Path
 
 import pandas as pd
 
+from .identifiers import validate_site_id
 from .reference_validation import clean_action_stage_references
 
 
 def build_station_inventory(
-    processing_root: str | Path,
-    reference_csv: str | Path,
+    processing_root: str | Path, reference_csv: str | Path
 ) -> pd.DataFrame:
     """Inventory processed stations and optional Action Stage references."""
 
@@ -33,9 +31,7 @@ def build_station_inventory(
 
     records = []
 
-    for manifest_path in sorted(
-        processing_root.glob("*/*/processing_manifest.json")
-    ):
+    for manifest_path in sorted(processing_root.glob("*/*/processing_manifest.json")):
         station_dir = manifest_path.parent
 
         with manifest_path.open() as file:
@@ -46,23 +42,23 @@ def build_station_inventory(
 
         site_id = validate_site_id(station_dir.name)
 
-        records.append({
-            "site_id": site_id,
-            "state": station_dir.parent.name,
-            "observation_count": counts.get("observations"),
-            "segment_count": counts.get("segments"),
-            "detected_event_count": counts.get("detected_events"),
-            "peak_candidate_count": counts.get("peak_candidates"),
-            "selected_peak_count": counts.get("top_selected"),
-            "max_interval_minutes": parameters.get(
-                "max_interval_minutes"
-            ),
-            "baseflow_alpha": parameters.get("baseflow_alpha"),
-            "source_processing_directory": str(station_dir.resolve()),
-            "source_schema_version": manifest.get("schema_version"),
-            "source_package": manifest.get("package"),
-            "source_processing_version": "historical_v020",
-        })
+        records.append(
+            {
+                "site_id": site_id,
+                "state": station_dir.parent.name,
+                "observation_count": counts.get("observations"),
+                "segment_count": counts.get("segments"),
+                "detected_event_count": counts.get("detected_events"),
+                "peak_candidate_count": counts.get("peak_candidates"),
+                "selected_peak_count": counts.get("top_selected"),
+                "max_interval_minutes": parameters.get("max_interval_minutes"),
+                "baseflow_alpha": parameters.get("baseflow_alpha"),
+                "source_processing_directory": str(station_dir.resolve()),
+                "source_schema_version": manifest.get("schema_version"),
+                "source_package": manifest.get("package"),
+                "source_processing_version": "historical_v020",
+            }
+        )
 
     inventory = pd.DataFrame.from_records(records)
 
@@ -93,20 +89,11 @@ def build_station_inventory(
     references = references[reference_columns].copy()
 
     inventory = inventory.merge(
-        references,
-        on="site_id",
-        how="left",
-        validate="one_to_one",
+        references, on="site_id", how="left", validate="one_to_one"
     )
 
     inventory["has_compatible_action_stage"] = (
-        inventory["reference_eligible"]
-        .astype("boolean")
-        .fillna(False)
-        .astype(bool)
+        inventory["reference_eligible"].astype("boolean").fillna(False).astype(bool)
     )
 
-    return (
-        inventory.sort_values(["state", "site_id"])
-        .reset_index(drop=True)
-    )
+    return inventory.sort_values(["state", "site_id"]).reset_index(drop=True)

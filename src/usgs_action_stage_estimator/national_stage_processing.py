@@ -6,6 +6,7 @@ Preserves exact USGS station identifiers.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
 
 import pandas as pd
@@ -13,13 +14,10 @@ import pyarrow.parquet as pq
 
 from .identifiers import validate_site_id
 
-
 SOURCE_FILENAME = "stage_hydroeventdetector.parquet"
 
 
-def discover_stage_sources(
-    source_root: str | Path,
-) -> pd.DataFrame:
+def discover_stage_sources(source_root: str | Path) -> pd.DataFrame:
     """Discover and classify national stage observation files."""
 
     source_root = Path(source_root)
@@ -29,9 +27,7 @@ def discover_stage_sources(
 
     records = []
 
-    for path in sorted(
-        source_root.glob(f"*/*/downloaded_data/{SOURCE_FILENAME}")
-    ):
+    for path in sorted(source_root.glob(f"*/*/downloaded_data/{SOURCE_FILENAME}")):
         state = path.parents[2].name
         site_id = validate_site_id(path.parents[1].name)
 
@@ -52,9 +48,7 @@ def discover_stage_sources(
 
             if not {"datetime", "Stage_ft"}.issubset(columns):
                 record["source_status"] = "invalid_schema"
-                record["source_error"] = (
-                    f"Unexpected columns: {columns}"
-                )
+                record["source_error"] = f"Unexpected columns: {columns}"
             elif rows == 0:
                 record["source_status"] = "empty_input"
             else:
@@ -76,9 +70,7 @@ def discover_stage_sources(
     if inventory["site_id"].duplicated().any():
         raise ValueError("Duplicate USGS station identifiers.")
 
-    return inventory.sort_values(
-        ["state", "site_id"]
-    ).reset_index(drop=True)
+    return inventory.sort_values(["state", "site_id"]).reset_index(drop=True)
 
 
 def fingerprint_source(source_path: str | Path) -> dict:
@@ -90,10 +82,7 @@ def fingerprint_source(source_path: str | Path) -> dict:
     digest = hashlib.sha256()
 
     with path.open("rb") as file:
-        for chunk in iter(
-            lambda: file.read(8 * 1024 * 1024),
-            b"",
-        ):
+        for chunk in iter(lambda: file.read(8 * 1024 * 1024), b""):
             digest.update(chunk)
 
     return {
@@ -114,14 +103,12 @@ PROCESSING_PARAMETERS = {
 
 
 def validate_station_outputs(
-    output_directory: str | Path,
-    *,
-    site_id: str,
-    source_rows: int,
+    output_directory: str | Path, *, site_id: str, source_rows: int
 ) -> dict:
     """Verify the saved v0.3.1 processing outputs."""
 
     import json
+
     import pyarrow.parquet as pq
 
     site_id = validate_site_id(site_id)
@@ -174,13 +161,10 @@ def validate_station_outputs(
         raise ValueError("Source observation count mismatch.")
 
     filtered = pd.read_parquet(
-        directory / "filtered_stage.parquet",
-        columns=["filter_applied"],
+        directory / "filtered_stage.parquet", columns=["filter_applied"]
     )
 
-    actual_filtered = int(
-        filtered["filter_applied"].fillna(False).astype(bool).sum()
-    )
+    actual_filtered = int(filtered["filter_applied"].fillna(False).astype(bool).sum())
 
     if actual_filtered != counts["filtered_observations"]:
         raise ValueError("Applied-filter count mismatch.")
@@ -192,20 +176,16 @@ def validate_station_outputs(
 
 
 def process_one_station(
-    source_path: str | Path,
-    output_root: str | Path,
-    *,
-    state: str,
-    site_id: str,
+    source_path: str | Path, output_root: str | Path, *, state: str, site_id: str
 ) -> dict:
     """Process one station without overwriting existing outputs."""
 
+    import json
     import time
+
     import pandas as pd
     import pyarrow.parquet as pq
     import usgs_stage_peaks
-
-    import json
 
     site_id = validate_site_id(site_id)
     source_path = Path(source_path)
@@ -214,31 +194,19 @@ def process_one_station(
         raise RuntimeError("usgs-stage-peaks==0.3.1 is required.")
 
     if not source_path.is_file():
-        return {
-            "state": state,
-            "site_id": site_id,
-            "status": "missing_input",
-        }
+        return {"state": state, "site_id": site_id, "status": "missing_input"}
 
-    source_rows = pq.ParquetFile(
-        source_path
-    ).metadata.num_rows
+    source_rows = pq.ParquetFile(source_path).metadata.num_rows
 
     if source_rows == 0:
-        return {
-            "state": state,
-            "site_id": site_id,
-            "status": "empty_input",
-        }
+        return {"state": state, "site_id": site_id, "status": "empty_input"}
 
     output = Path(output_root) / state / site_id
 
     if output.exists():
         try:
             manifest = validate_station_outputs(
-                output,
-                site_id=site_id,
-                source_rows=source_rows,
+                output, site_id=site_id, source_rows=source_rows
             )
 
             provenance_path = output / "source_provenance.json"
@@ -258,8 +226,7 @@ def process_one_station(
                 provenance.get("site_id") != site_id
                 or provenance.get("processing_version") != "0.3.1"
                 or provenance.get("parameters") != PROCESSING_PARAMETERS
-                or provenance.get("source_sha256")
-                != fingerprint["source_sha256"]
+                or provenance.get("source_sha256") != fingerprint["source_sha256"]
                 or provenance.get("source_size_bytes")
                 != fingerprint["source_size_bytes"]
             ):
@@ -283,9 +250,7 @@ def process_one_station(
             "segments": counts["segments"],
             "detected_events": counts["detected_events"],
             "filtered_observations": counts["filtered_observations"],
-            "unfiltered_observations": (
-                source_rows - counts["filtered_observations"]
-            ),
+            "unfiltered_observations": (source_rows - counts["filtered_observations"]),
             "peak_candidates": counts["peak_candidates"],
             "selected_peaks": counts["selected_peaks"],
             "processing_version": "0.3.1",
@@ -302,8 +267,7 @@ def process_one_station(
     output.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(
-        prefix=f".{site_id}_processing_",
-        dir=output.parent,
+        prefix=f".{site_id}_processing_", dir=output.parent
     ) as temporary:
         staging = Path(temporary) / site_id
 
@@ -316,17 +280,13 @@ def process_one_station(
         )
 
         manifest = validate_station_outputs(
-            staging,
-            site_id=site_id,
-            source_rows=source_rows,
+            staging, site_id=site_id, source_rows=source_rows
         )
 
         fingerprint_after = fingerprint_source(source_path)
 
         if fingerprint_before != fingerprint_after:
-            raise ValueError(
-                "Source file changed during processing."
-            )
+            raise ValueError("Source file changed during processing.")
 
         fingerprint = fingerprint_before
 
@@ -345,9 +305,7 @@ def process_one_station(
         )
 
         if output.exists():
-            raise FileExistsError(
-                f"Output appeared during processing: {output}"
-            )
+            raise FileExistsError(f"Output appeared during processing: {output}")
 
         staging.rename(output)
 
@@ -372,36 +330,23 @@ def process_one_station(
 
 
 def _process_stage_inventory_unlocked(
-    inventory: pd.DataFrame,
-    output_root: str | Path,
-    *,
-    max_stations: int | None = None,
+    inventory: pd.DataFrame, output_root: str | Path, *, max_stations: int | None = None
 ) -> pd.DataFrame:
     """Process a deterministic station queue with failure isolation."""
 
     import time
 
-    required = {
-        "state",
-        "site_id",
-        "source_path",
-        "source_status",
-    }
+    required = {"state", "site_id", "source_path", "source_status"}
 
     missing = required - set(inventory.columns)
 
     if missing:
-        raise ValueError(
-            f"Missing inventory columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Missing inventory columns: {sorted(missing)}")
 
     if max_stations is not None and max_stations < 1:
         raise ValueError("max_stations must be positive.")
 
-    queue = (
-        inventory.sort_values(["state", "site_id"])
-        .reset_index(drop=True)
-    )
+    queue = inventory.sort_values(["state", "site_id"]).reset_index(drop=True)
 
     if max_stations is not None:
         queue = queue.head(max_stations)
@@ -415,53 +360,32 @@ def _process_stage_inventory_unlocked(
         start = time.perf_counter()
 
         if row.source_status != "ready":
-            result = {
-                "state": state,
-                "site_id": site_id,
-                "status": row.source_status,
-            }
+            result = {"state": state, "site_id": site_id, "status": row.source_status}
         else:
             try:
                 result = process_one_station(
-                    row.source_path,
-                    output_root,
-                    state=state,
-                    site_id=site_id,
+                    row.source_path, output_root, state=state, site_id=site_id
                 )
             except Exception as exc:
                 result = {
                     "state": state,
                     "site_id": site_id,
                     "status": "failed",
-                    "error": (
-                        f"{type(exc).__name__}: {exc}"
-                    ),
+                    "error": (f"{type(exc).__name__}: {exc}"),
                 }
 
-        result["elapsed_seconds_total"] = round(
-            time.perf_counter() - start,
-            3,
-        )
+        result["elapsed_seconds_total"] = round(time.perf_counter() - start, 3)
 
         records.append(result)
 
-        save_processing_summary(
-            pd.DataFrame([result]),
-            output_root,
-        )
+        save_processing_summary(pd.DataFrame([result]), output_root)
 
-        print(
-            f"{state}/{site_id}: {result['status']}",
-            flush=True,
-        )
+        print(f"{state}/{site_id}: {result['status']}", flush=True)
 
     return pd.DataFrame(records)
 
 
-def save_processing_summary(
-    records: pd.DataFrame,
-    output_root: str | Path,
-) -> Path:
+def save_processing_summary(records: pd.DataFrame, output_root: str | Path) -> Path:
     """Atomically update the national processing summary."""
 
     import os
@@ -474,26 +398,18 @@ def save_processing_summary(
 
     if destination.exists():
         previous = pd.read_parquet(destination)
-        combined = pd.concat(
-            [previous, records],
-            ignore_index=True,
-        )
+        combined = pd.concat([previous, records], ignore_index=True)
     else:
         combined = records.copy()
 
     combined = (
-        combined.drop_duplicates(
-            subset=["state", "site_id"],
-            keep="last",
-        )
+        combined.drop_duplicates(subset=["state", "site_id"], keep="last")
         .sort_values(["state", "site_id"])
         .reset_index(drop=True)
     )
 
     with tempfile.NamedTemporaryFile(
-        dir=output_root,
-        suffix=".parquet",
-        delete=False,
+        dir=output_root, suffix=".parquet", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
 
@@ -504,9 +420,6 @@ def save_processing_summary(
         temporary_path.unlink(missing_ok=True)
 
     return destination
-
-
-from contextlib import contextmanager
 
 
 @contextmanager
@@ -522,36 +435,22 @@ def national_processing_lock(output_root: str | Path):
 
     with lock_path.open("a+") as lock_file:
         try:
-            fcntl.flock(
-                lock_file.fileno(),
-                fcntl.LOCK_EX | fcntl.LOCK_NB,
-            )
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise RuntimeError(
-                "Another national processing run is active."
-            ) from exc
+            raise RuntimeError("Another national processing run is active.") from exc
 
         try:
             yield
         finally:
-            fcntl.flock(
-                lock_file.fileno(),
-                fcntl.LOCK_UN,
-            )
-
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
 
 def process_stage_inventory(
-    inventory: pd.DataFrame,
-    output_root: str | Path,
-    *,
-    max_stations: int | None = None,
+    inventory: pd.DataFrame, output_root: str | Path, *, max_stations: int | None = None
 ) -> pd.DataFrame:
     """Process stations under an exclusive national execution lock."""
 
     with national_processing_lock(output_root):
         return _process_stage_inventory_unlocked(
-            inventory,
-            output_root,
-            max_stations=max_stations,
+            inventory, output_root, max_stations=max_stations
         )

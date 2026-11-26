@@ -21,9 +21,7 @@ def _write_parquet_atomic(data: pd.DataFrame, destination: Path) -> None:
     """Write a Parquet file without exposing partial output."""
 
     with tempfile.NamedTemporaryFile(
-        dir=destination.parent,
-        suffix=".parquet",
-        delete=False,
+        dir=destination.parent, suffix=".parquet", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
 
@@ -53,27 +51,19 @@ def export_peak_distributions(
     sensitivity = calculate_rise_sensitivity(candidates)
 
     _write_parquet_atomic(
-        distributions,
-        station_dir / "peak_distribution_summary.parquet",
+        distributions, station_dir / "peak_distribution_summary.parquet"
     )
 
     _write_parquet_atomic(
-        sensitivity,
-        station_dir / "peak_distribution_sensitivity.parquet",
+        sensitivity, station_dir / "peak_distribution_sensitivity.parquet"
     )
 
     comparison_path = station_dir / "action_stage_comparison.parquet"
 
     if action_stage_ft is not None:
-        comparison = compare_action_stage(
-            candidates,
-            action_stage_ft,
-        )
+        comparison = compare_action_stage(candidates, action_stage_ft)
 
-        _write_parquet_atomic(
-            comparison,
-            comparison_path,
-        )
+        _write_parquet_atomic(comparison, comparison_path)
 
     metadata = {
         "schema_version": 1,
@@ -81,20 +71,14 @@ def export_peak_distributions(
         "site_id": site_id,
         "state": state,
         "candidate_count": len(candidates),
-        "action_stage_comparison_included": (
-            action_stage_ft is not None
-        ),
+        "action_stage_comparison_included": (action_stage_ft is not None),
         "action_stage_ft": action_stage_ft,
     }
 
     destination = station_dir / "peak_distribution_metadata.json"
 
     with tempfile.NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        dir=station_dir,
-        suffix=".json",
-        delete=False,
+        mode="w", encoding="utf-8", dir=station_dir, suffix=".json", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
         json.dump(metadata, temporary, indent=2)

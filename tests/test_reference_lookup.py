@@ -4,33 +4,33 @@ import pandas as pd
 import pytest
 
 from usgs_action_stage_estimator.noaa_api import NOAAAPIError
-from usgs_action_stage_estimator.reference_lookup import (
-    get_action_stage,
-)
+from usgs_action_stage_estimator.reference_lookup import get_action_stage
 
 
 @pytest.fixture
 def reference_table(tmp_path):
     path = tmp_path / "references.parquet"
 
-    pd.DataFrame([
-        {
-            "site_id": "08165500",
-            "nws_lid": "HNTT2",
-            "reference_eligible": True,
-            "validated_action_stage_ft": 10.0,
-            "action_stage_original_ft": 10.0,
-            "validation_status": "reference_compatible",
-        },
-        {
-            "site_id": "08165501",
-            "nws_lid": "TEST2",
-            "reference_eligible": False,
-            "validated_action_stage_ft": None,
-            "action_stage_original_ft": 15.0,
-            "validation_status": "provisional",
-        },
-    ]).to_parquet(path, index=False)
+    pd.DataFrame(
+        [
+            {
+                "site_id": "08165500",
+                "nws_lid": "HNTT2",
+                "reference_eligible": True,
+                "validated_action_stage_ft": 10.0,
+                "action_stage_original_ft": 10.0,
+                "validation_status": "reference_compatible",
+            },
+            {
+                "site_id": "08165501",
+                "nws_lid": "TEST2",
+                "reference_eligible": False,
+                "validated_action_stage_ft": None,
+                "action_stage_original_ft": 15.0,
+                "validation_status": "provisional",
+            },
+        ]
+    ).to_parquet(path, index=False)
 
     return path
 
@@ -42,9 +42,7 @@ def api_payload(lid="HNTT2", usgs_id="08165500", action=10):
         "flood": {
             "stageUnits": "ft",
             "flowUnits": "cfs",
-            "categories": {
-                "action": {"stage": action, "flow": -9999},
-            },
+            "categories": {"action": {"stage": action, "flow": -9999}},
         },
     }
 
@@ -91,8 +89,7 @@ def test_api_failure(reference_table, monkeypatch):
         raise NOAAAPIError("Service unavailable")
 
     monkeypatch.setattr(
-        "usgs_action_stage_estimator.reference_lookup.fetch_noaa_gauge",
-        fail,
+        "usgs_action_stage_estimator.reference_lookup.fetch_noaa_gauge", fail
     )
 
     result = get_action_stage("08165500", reference_table)

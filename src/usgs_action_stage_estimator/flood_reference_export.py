@@ -6,8 +6,6 @@ No USGS observations or experimental estimates are duplicated.
 
 from __future__ import annotations
 
-from .identifiers import validate_site_id
-
 import json
 import os
 import tempfile
@@ -15,17 +13,15 @@ from pathlib import Path
 
 import pandas as pd
 
+from .identifiers import validate_site_id
+
 
 def _write_json(path: Path, data: dict) -> None:
     """Atomically replace a JSON file after successful serialization."""
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        dir=path.parent,
-        suffix=".tmp",
-        delete=False,
+        mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
 
@@ -44,9 +40,7 @@ def _write_parquet(path: Path, data: pd.DataFrame) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.NamedTemporaryFile(
-        dir=path.parent,
-        suffix=".parquet",
-        delete=False,
+        dir=path.parent, suffix=".parquet", delete=False
     ) as temporary:
         temporary_path = Path(temporary.name)
 
@@ -58,10 +52,7 @@ def _write_parquet(path: Path, data: pd.DataFrame) -> None:
 
 
 def export_flood_references(
-    result: dict,
-    output_root: str | Path,
-    *,
-    state: str,
+    result: dict, output_root: str | Path, *, state: str
 ) -> Path:
     """Export normalized NOAA reference information for one station."""
 
@@ -73,8 +64,7 @@ def export_flood_references(
     state = str(state).strip().upper()
 
     if not state or not all(
-        char.isascii() and (char.isupper() or char == "_")
-        for char in state
+        char.isascii() and (char.isupper() or char == "_") for char in state
     ):
         raise ValueError("Invalid state directory name.")
 
@@ -88,12 +78,8 @@ def export_flood_references(
         "nws_lid": result.get("nws_lid"),
         "reference_status": result.get("status"),
         "action_stage_ft": result.get("action_stage_ft"),
-        "historical_action_stage_ft": result.get(
-            "historical_action_stage_ft"
-        ),
-        "historical_validation_status": result.get(
-            "historical_validation_status"
-        ),
+        "historical_action_stage_ft": result.get("historical_action_stage_ft"),
+        "historical_validation_status": result.get("historical_validation_status"),
         "reference_source": result["reference_source"],
         "retrieved_at_utc": result.get("retrieved_at_utc"),
         "vertical_datum": result.get("vertical_datum"),
@@ -116,8 +102,7 @@ def export_flood_references(
     )
 
     impacts = pd.DataFrame(
-        result.get("flood_impacts") or [],
-        columns=["stage_ft", "description"],
+        result.get("flood_impacts") or [], columns=["stage_ft", "description"]
     )
 
     # Prepare the data before changing any destination file.
@@ -135,10 +120,7 @@ def export_flood_references(
         "reference_source": result["reference_source"],
         "retrieved_at_utc": result.get("retrieved_at_utc"),
         "reference_status": result.get("status"),
-        "counts": {
-            "historical_crests": len(crests),
-            "flood_impacts": len(impacts),
-        },
+        "counts": {"historical_crests": len(crests), "flood_impacts": len(impacts)},
         "files": [
             "station_metadata.json",
             "flood_categories.json",
@@ -147,9 +129,6 @@ def export_flood_references(
         ],
     }
 
-    _write_json(
-        station_dir / "analysis_manifest.json",
-        manifest,
-    )
+    _write_json(station_dir / "analysis_manifest.json", manifest)
 
     return station_dir

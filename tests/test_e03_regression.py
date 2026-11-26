@@ -1,4 +1,3 @@
-
 """Regression tests for the original four-station E03-J experiment.
 
 Reads existing E03-E outputs. Does not modify files.
@@ -15,12 +14,7 @@ from usgs_action_stage_estimator.e03_station_windows import (
     select_winning_window,
 )
 
-
-ROOT = (
-    Path.home()
-    / "Documents/usgs_mrms_research/outputs/"
-    "action_stage_estimator/E03"
-)
+ROOT = Path.home() / "Documents/usgs_mrms_research/outputs/action_stage_estimator/E03"
 
 CONTROLS = [
     ("TEXAS", "08165500", 10.0, 13.25, 10.75, 5, 5),
@@ -31,23 +25,13 @@ CONTROLS = [
 
 
 @pytest.mark.parametrize(
-    "state,site_id,action,first_center,second_center,"
-    "first_support,second_support",
+    "state,site_id,action,first_center,second_center,first_support,second_support",
     CONTROLS,
 )
 def test_original_e03_winning_windows(
-    state,
-    site_id,
-    action,
-    first_center,
-    second_center,
-    first_support,
-    second_support,
+    state, site_id, action, first_center, second_center, first_support, second_support
 ):
-    path = (
-        ROOT / state / site_id
-        / "e03_rising_limb_dynamics.parquet"
-    )
+    path = ROOT / state / site_id / "e03_rising_limb_dynamics.parquet"
 
     if not path.is_file():
         pytest.fail(f"Missing E03-E regression fixture: {path}")
@@ -63,31 +47,15 @@ def test_original_e03_winning_windows(
 
     for metric, center, support in expected:
         profile = calculate_station_windows(
-            selected,
-            metric,
-            window_width_ft=1.0,
-            center_step_ft=0.25,
+            selected, metric, window_width_ft=1.0, center_step_ft=0.25
         )
 
-        winner = select_winning_window(
-            profile,
-            action_stage_ft=action,
-            min_events=5,
-        )
+        winner = select_winning_window(profile, action_stage_ft=action, min_events=5)
 
         assert winner is not None
 
-        assert np.isclose(
-            winner["center_ft"],
-            center,
-            rtol=0,
-            atol=1e-10,
-        )
+        assert np.isclose(winner["center_ft"], center, rtol=0, atol=1e-10)
 
         assert int(winner["contributing_events"]) == support
 
-        assert np.isclose(
-            winner["window_upper_ft"]
-            - winner["window_lower_ft"],
-            1.0,
-        )
+        assert np.isclose(winner["window_upper_ft"] - winner["window_lower_ft"], 1.0)

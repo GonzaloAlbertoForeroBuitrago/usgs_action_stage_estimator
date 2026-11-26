@@ -8,15 +8,14 @@ No hydrological threshold estimation is performed here.
 
 from __future__ import annotations
 
-from .identifiers import validate_site_id
-
 import json
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+from .identifiers import validate_site_id
 
 NOAA_API_BASE = "https://api.water.noaa.gov/nwps/v1/gauges"
 
@@ -43,11 +42,7 @@ def _valid_number(value):
     return number
 
 
-def fetch_noaa_gauge(
-    nws_lid: str,
-    *,
-    timeout: float = 20.0,
-) -> dict:
+def fetch_noaa_gauge(nws_lid: str, *, timeout: float = 20.0) -> dict:
     """Retrieve a NOAA gauge record using its NWS location identifier."""
 
     lid = str(nws_lid).strip().upper()
@@ -73,19 +68,13 @@ def fetch_noaa_gauge(
             payload = json.load(response)
 
     except HTTPError as exc:
-        raise NOAAAPIError(
-            f"NOAA HTTP error {exc.code} for {lid}"
-        ) from exc
+        raise NOAAAPIError(f"NOAA HTTP error {exc.code} for {lid}") from exc
 
     except (URLError, TimeoutError, OSError) as exc:
-        raise NOAAAPIError(
-            f"NOAA request failed for {lid}: {exc}"
-        ) from exc
+        raise NOAAAPIError(f"NOAA request failed for {lid}: {exc}") from exc
 
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise NOAAAPIError(
-            f"Invalid NOAA JSON response for {lid}"
-        ) from exc
+        raise NOAAAPIError(f"Invalid NOAA JSON response for {lid}") from exc
 
     if not isinstance(payload, dict):
         raise NOAAAPIError("NOAA response must be a JSON object.")
@@ -100,11 +89,7 @@ def fetch_noaa_gauge(
     return payload
 
 
-def normalize_noaa_gauge(
-    payload: dict,
-    *,
-    expected_usgs_id: str | None = None,
-) -> dict:
+def normalize_noaa_gauge(payload: dict, *, expected_usgs_id: str | None = None) -> dict:
     """Normalize NOAA gauge metadata and flood reference information."""
 
     if not isinstance(payload, dict):
@@ -116,9 +101,7 @@ def normalize_noaa_gauge(
         expected = validate_site_id(expected_usgs_id)
 
         if usgs_id != expected:
-            raise NOAAAPIError(
-                f"USGS ID mismatch: expected {expected}, got {usgs_id}"
-            )
+            raise NOAAAPIError(f"USGS ID mismatch: expected {expected}, got {usgs_id}")
 
     flood = payload.get("flood") or {}
     categories = flood.get("categories") or {}
@@ -127,9 +110,7 @@ def normalize_noaa_gauge(
     flow_units = flood.get("flowUnits")
 
     if stage_units != "ft":
-        raise NOAAAPIError(
-            f"Unexpected stage units: {stage_units!r}"
-        )
+        raise NOAAAPIError(f"Unexpected stage units: {stage_units!r}")
 
     normalized_categories = {}
 
@@ -139,9 +120,7 @@ def normalize_noaa_gauge(
         normalized_categories[category] = {
             "stage_ft": _valid_number(values.get("stage")),
             "flow_cfs": (
-                _valid_number(values.get("flow"))
-                if flow_units == "cfs"
-                else None
+                _valid_number(values.get("flow")) if flow_units == "cfs" else None
             ),
         }
 
@@ -151,50 +130,46 @@ def normalize_noaa_gauge(
 
     for crest_group in ("historic", "recent"):
         for crest in crests.get(crest_group) or []:
-            historical_crests.append({
-                "crest_group": crest_group,
-                "occurred_at_utc": crest.get("occurredTime"),
-                "stage_ft": _valid_number(crest.get("stage")),
-                "flow_cfs": (
-                    _valid_number(crest.get("flow"))
-                    if flow_units == "cfs"
-                    else None
-                ),
-                "preliminary": crest.get("preliminary"),
-                "old_datum": crest.get("olddatum"),
-                "flow_reported_cfs": (
-                    _valid_number(crest.get("flow"))
-                    if flow_units == "cfs"
-                    else None
-                ),
-                "flow_quality_status": (
-                    "unavailable"
-                    if flow_units != "cfs"
-                    or _valid_number(crest.get("flow")) is None
-                    else (
-                        "zero_reported_unverified"
-                        if _valid_number(crest.get("flow")) == 0
-                        else "reported_positive"
-                        if _valid_number(crest.get("flow")) > 0
-                        else "reported_negative_unverified"
-                    )
-                ),
-            })
+            historical_crests.append(
+                {
+                    "crest_group": crest_group,
+                    "occurred_at_utc": crest.get("occurredTime"),
+                    "stage_ft": _valid_number(crest.get("stage")),
+                    "flow_cfs": (
+                        _valid_number(crest.get("flow"))
+                        if flow_units == "cfs"
+                        else None
+                    ),
+                    "preliminary": crest.get("preliminary"),
+                    "old_datum": crest.get("olddatum"),
+                    "flow_reported_cfs": (
+                        _valid_number(crest.get("flow"))
+                        if flow_units == "cfs"
+                        else None
+                    ),
+                    "flow_quality_status": (
+                        "unavailable"
+                        if flow_units != "cfs"
+                        or _valid_number(crest.get("flow")) is None
+                        else (
+                            "zero_reported_unverified"
+                            if _valid_number(crest.get("flow")) == 0
+                            else "reported_positive"
+                            if _valid_number(crest.get("flow")) > 0
+                            else "reported_negative_unverified"
+                        )
+                    ),
+                }
+            )
 
     # Historic and recent collections may contain the same crest.
     unique_crests = {}
 
     for crest in historical_crests:
-        key = (
-            crest["occurred_at_utc"],
-            crest["stage_ft"],
-        )
+        key = (crest["occurred_at_utc"], crest["stage_ft"])
 
         if key not in unique_crests:
-            unique_crests[key] = {
-                **crest,
-                "crest_groups": [crest["crest_group"]],
-            }
+            unique_crests[key] = {**crest, "crest_groups": [crest["crest_group"]]}
         else:
             groups = unique_crests[key]["crest_groups"]
             if crest["crest_group"] not in groups:
@@ -203,22 +178,22 @@ def normalize_noaa_gauge(
     impacts = []
 
     for impact in flood.get("impacts") or []:
-        impacts.append({
-            "stage_ft": _valid_number(impact.get("stage")),
-            "description": impact.get("statement"),
-        })
+        impacts.append(
+            {
+                "stage_ft": _valid_number(impact.get("stage")),
+                "description": impact.get("statement"),
+            }
+        )
 
     return {
         "site_id": usgs_id or None,
         "nws_lid": payload.get("lid"),
         "reference_source": "NOAA_NWPS_API",
-        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "stage_units": stage_units,
         "flow_units": flow_units,
         "flood_categories": normalized_categories,
-        "vertical_datum": (
-            payload.get("datums") or {}
-        ).get("vertical"),
+        "vertical_datum": (payload.get("datums") or {}).get("vertical"),
         "historical_crests": list(unique_crests.values()),
         "flood_impacts": impacts,
     }

@@ -1,4 +1,3 @@
-
 """Reusable E03-J station-level moving-window analysis.
 
 Uses precomputed derivatives, without interpolation or resampling.
@@ -10,15 +9,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-
 WINDOW_WIDTH_FT = 1.0
 CENTER_STEP_FT = 0.25
 MIN_EVENTS = 5
 
-METRICS = {
-    "first": "first_derivative_ft_hr",
-    "second": "second_derivative_ft_hr2",
-}
+METRICS = {"first": "first_derivative_ft_hr", "second": "second_derivative_ft_hr2"}
 
 
 def calculate_station_windows(
@@ -65,10 +60,7 @@ def calculate_station_windows(
     lower = np.floor(hmin / center_step_ft)
     upper = np.ceil(hmax / center_step_ft)
 
-    centers = (
-        np.arange(lower, upper + 1, dtype=float)
-        * center_step_ft
-    )
+    centers = np.arange(lower, upper + 1, dtype=float) * center_step_ft
 
     half_width = window_width_ft / 2
     records = []
@@ -81,51 +73,32 @@ def calculate_station_windows(
         h = h[order]
         values = values[order]
 
-        cumulative = np.concatenate(
-            ([0.0], np.cumsum(values))
-        )
+        cumulative = np.concatenate(([0.0], np.cumsum(values)))
 
-        start = np.searchsorted(
-            centers, h.min() - half_width, side="left"
-        )
-        stop = np.searchsorted(
-            centers, h.max() + half_width, side="right"
-        )
+        start = np.searchsorted(centers, h.min() - half_width, side="left")
+        stop = np.searchsorted(centers, h.max() + half_width, side="right")
 
         local_centers = centers[start:stop]
 
-        left = np.searchsorted(
-            h, local_centers - half_width, side="left"
-        )
-        right = np.searchsorted(
-            h, local_centers + half_width, side="right"
-        )
+        left = np.searchsorted(h, local_centers - half_width, side="left")
+        right = np.searchsorted(h, local_centers + half_width, side="right")
 
         counts = right - left
         supported = counts > 0
 
-        means = (
-            cumulative[right[supported]]
-            - cumulative[left[supported]]
-        ) / counts[supported]
+        means = (cumulative[right[supported]] - cumulative[left[supported]]) / counts[
+            supported
+        ]
 
         records.extend(
             (event_id, float(c), float(m), int(n))
             for c, m, n in zip(
-                local_centers[supported],
-                means,
-                counts[supported],
+                local_centers[supported], means, counts[supported], strict=False
             )
         )
 
     event_windows = pd.DataFrame(
-        records,
-        columns=[
-            "event_id",
-            "center_ft",
-            "event_mean",
-            "observation_count",
-        ],
+        records, columns=["event_id", "center_ft", "event_mean", "observation_count"]
     )
 
     profile = (
@@ -134,27 +107,19 @@ def calculate_station_windows(
             event_weighted_mean=("event_mean", "mean"),
             median_event_mean=("event_mean", "median"),
             contributing_events=("event_id", "nunique"),
-            contributing_observations=(
-                "observation_count", "sum"
-            ),
+            contributing_observations=("observation_count", "sum"),
         )
         .reset_index()
     )
 
-    profile["window_lower_ft"] = (
-        profile["center_ft"] - half_width
-    )
-    profile["window_upper_ft"] = (
-        profile["center_ft"] + half_width
-    )
+    profile["window_lower_ft"] = profile["center_ft"] - half_width
+    profile["window_upper_ft"] = profile["center_ft"] + half_width
 
     return profile[columns]
 
 
 def select_winning_window(
-    profile: pd.DataFrame,
-    action_stage_ft: float,
-    min_events: int = MIN_EVENTS,
+    profile: pd.DataFrame, action_stage_ft: float, min_events: int = MIN_EVENTS
 ) -> dict | None:
     """Select highest event-weighted mean among supported windows."""
 
@@ -173,11 +138,7 @@ def select_winning_window(
         return None
 
     winner = eligible.sort_values(
-        [
-            "event_weighted_mean",
-            "contributing_events",
-            "center_ft",
-        ],
+        ["event_weighted_mean", "contributing_events", "center_ft"],
         ascending=[False, False, True],
         kind="stable",
     ).iloc[0]
@@ -185,9 +146,7 @@ def select_winning_window(
     result = winner.to_dict()
 
     result["action_stage_ft"] = float(action_stage_ft)
-    result["action_minus_center_ft"] = (
-        action_stage_ft - result["center_ft"]
-    )
+    result["action_minus_center_ft"] = action_stage_ft - result["center_ft"]
 
     if result["window_upper_ft"] < action_stage_ft:
         relation = "below"
