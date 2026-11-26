@@ -22,12 +22,13 @@ jobs:
     env:
       PIP_DISABLE_PIP_VERSION_CHECK: "1"
       PYTHONDONTWRITEBYTECODE: "1"
-      QUALITY_DIST: ${{ runner.temp }}/quality-dist
       QUALITY_CHECKOUT: ${{ github.workspace }}
     defaults:
       run:
         shell: bash
     steps:
+      - name: Set temporary artifact directory
+        run: printf '%s\n' "QUALITY_DIST=$RUNNER_TEMP/quality-dist" >> "$GITHUB_ENV"
       - name: Check out source without persisted credentials
         uses: actions/checkout@v6
         with:
