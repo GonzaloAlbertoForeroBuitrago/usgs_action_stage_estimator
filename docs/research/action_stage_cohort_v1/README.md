@@ -192,6 +192,20 @@ checks passed, including exact table regeneration and independence from
 prediction/error fields. Helper code and minimized source inputs are included
 in the downloadable review bundle, not installed into the package.
 
+### CSV serialization maintenance
+
+The repository CSV record terminators were normalized from CRLF to LF after
+initial export. Parsing every table before and after normalization verified
+identical headers, row order, station identifiers, field strings, decisions,
+and numerical strings. No cohort policy, source value, prediction, or label was
+changed. `SHA256_TABLES.json` describes the normalized repository bytes;
+`SOURCE_MANIFEST.json` still describes the original evidence and is unchanged.
+
+The original downloadable generator uses CRLF output. To reproduce the current
+repository byte hashes from that generator, normalize record endings to LF and
+verify parsed-field equality; alternatively, use `lineterminator="\n"` in its
+CSV writer. The original archive and its checksums remain historical provenance.
+
 Primary input archives:
 
 - `reference_comparability_review_v1.zip`: metadata dispositions and unchanged
