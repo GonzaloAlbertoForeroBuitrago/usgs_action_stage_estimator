@@ -1,0 +1,7 @@
+reason_code,meaning,primary_reason_count,reviewed_blocking_flag_count
+SNAPSHOT_REFERENCE_SUPPORTED_AND_REACHED,Provisional inclusion only; explicit series/NOAA snapshot support and recorded maximum at or above Action Stage.,2,0
+KNOWN_OBSERVATION_QUALITY_HOLD,"Known qualifier-affected events; input-quality hold, not datum incompatibility.",1,1
+RECORDED_MAX_BELOW_ACTION,Maximum below the original threshold in the supplied record. Numerical only until references and observation quality are established.,147,147
+REFERENCE_LINK_UNRESOLVED,Reference link lacks adequate evidence; unresolved does not mean proven incompatible.,587,735
+REACH_NOT_ASSESSABLE,Missing or invalid stage/threshold summary; no reach classification.,0,0
+DEVELOPMENT_METADATA_NOT_REAUDITED,Outside the detailed 737-station metadata review; retain pending status.,3717,0

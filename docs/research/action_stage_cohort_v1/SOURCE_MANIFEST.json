@@ -1,0 +1,40 @@
+{
+  "comparability_manifest_entries_checked": 23,
+  "frozen_combined_table_sha256": "a049ebfc5952c884a130ee8320b4bf8710422217ccd2af9f056acfe22642c73e",
+  "available_labels_sha256": "14628f12247c3606b4e2a958376343f41030847edcbfdfadb1595c91cdc0e884",
+  "frozen_action_stage_values_matched": 737,
+  "input_sha256": {
+    "evidence_input_737.csv": "35d51821a129554cdde6f2295df2c564a05ff180505d9a89f659a827b83c65fc",
+    "project_scope.csv": "38d00dd2fa92e6808843b7c892481e3b2a00833ff3f5fdd212bca8adf2625db5"
+  },
+  "no_station_values_fetched_from_web": true,
+  "derived_data_not_a_new_validation": true,
+  "archives_sha256": {
+    "reference_comparability_review_v1.zip": "4b5210b004309b0ab7d9ec47ce211f79d4a8b2d480e539d20c0a71708d701353",
+    "reference_evidence_20261126T210600_530492Z.zip": "73333d5f0dfaa37c9c036088c9bfc6a922a6d4f19bfea65ae7ed5b89f75b2200",
+    "v22_nwps_action_stage_labels_r1.results.zip": "799192101d5fd6d50152813dd630355646a2651ab3eda577f8687d2f722b6feb",
+    "source_metadata_tables_20261126T220333_848540Z.results.zip": "e77cbff209e26c26b7213b8c92acff05d68ed986621cc394829d7da70f6a3a25",
+    "dry_event_ablation_20261126T225836_941279Z.results.zip": "924b46653bd44ade07aee95aab5fededbe111249bf2b134d6435d215c980f50f"
+  },
+  "prior_reach_replay_manifest": {
+    "input_csv_sha256": "a049ebfc5952c884a130ee8320b4bf8710422217ccd2af9f056acfe22642c73e",
+    "input_origin": "reference_comparability_review_v1.zip:tables/02_frozen_evaluation_with_dispositions.csv",
+    "station_periods": "selected_start and selected_end retained by station; no all-time claims",
+    "checks": {
+      "comparability_manifest_entries_verified": 23,
+      "reference_audit_manifest_entries_verified": 7,
+      "station_diagnostic_columns_verified_atol_1e12_rtol0": 737,
+      "v15_stage_ft_maximum_serialization_difference_ft": 1.4210854715202004e-14,
+      "v15_stage_ft_not_bit_identical_count": 86,
+      "v22_stage_ft_maximum_serialization_difference_ft": 1.4210854715202004e-14,
+      "v22_stage_ft_not_bit_identical_count": 99,
+      "frozen_prediction_sha256": "b1db050771c7323e2bf883e1a54504de0bab3e5c9773181236c7fdbd5270471b",
+      "frozen_v15_v22_values_verified_atol_1e12_including_missing": 737,
+      "no_v15_error_category_changed_by_serialization": true,
+      "frozen_labels_sha256": "14628f12247c3606b4e2a958376343f41030847edcbfdfadb1595c91cdc0e884",
+      "frozen_action_stage_values_verified": 737,
+      "e03_recurrence.py_reviewed_sha256": "084ae95ab7844b62818afb0366848d53360298f1c44ce5563ef4c8eba3f4c9b7",
+      "e03_recurrent_stage.py_reviewed_sha256": "baac828d25fb818a0460bcbf295657328bf5eb2bdd58c8e307fe80a8c85eb61e"
+    }
+  }
+}

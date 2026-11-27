@@ -1,0 +1,23 @@
+test_bad_boolean_rejected (test_cohort.PolicyTests.test_bad_boolean_rejected) ... ok
+test_data_partitions_and_regeneration (test_cohort.PolicyTests.test_data_partitions_and_regeneration) ... ok
+test_duplicate_ids_rejected (test_cohort.PolicyTests.test_duplicate_ids_rejected) ... ok
+test_equal_station_numbers_not_an_acceptance_rule (test_cohort.PolicyTests.test_equal_station_numbers_not_an_acceptance_rule) ... ok
+test_exact_threshold_counts_as_reached (test_cohort.PolicyTests.test_exact_threshold_counts_as_reached) ... ok
+test_input_not_mutated (test_cohort.PolicyTests.test_input_not_mutated) ... ok
+test_inverted_range (test_cohort.PolicyTests.test_inverted_range) ... ok
+test_leading_zero_id (test_cohort.PolicyTests.test_leading_zero_id) ... ok
+test_low_threshold_does_not_certify_reference (test_cohort.PolicyTests.test_low_threshold_does_not_certify_reference) ... ok
+test_no_finite_high (test_cohort.PolicyTests.test_no_finite_high) ... ok
+test_no_rows (test_cohort.PolicyTests.test_no_rows) ... ok
+test_nonreach (test_cohort.PolicyTests.test_nonreach) ... ok
+test_outcomes_do_not_change_membership (test_cohort.PolicyTests.test_outcomes_do_not_change_membership) ... ok
+test_provisional_only (test_cohort.PolicyTests.test_provisional_only) ... ok
+test_quality_has_priority_and_preserves_overlap (test_cohort.PolicyTests.test_quality_has_priority_and_preserves_overlap) ... ok
+test_readable_comma_and_zero_strings (test_cohort.PolicyTests.test_readable_comma_and_zero_strings) ... ok
+test_reference_comparability_and_reach_are_separate (test_cohort.PolicyTests.test_reference_comparability_and_reach_are_separate) ... ok
+test_unresolved_is_not_included (test_cohort.PolicyTests.test_unresolved_is_not_included) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.227s
+
+OK

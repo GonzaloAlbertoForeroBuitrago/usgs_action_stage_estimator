@@ -1,0 +1,10 @@
+{
+  "01_included_provisional_reached.csv": "a1858022e95217f11637fdc5f03041f2d65d304bcbc21619857256d29a251d97",
+  "02_excluded_or_pending_reviewed.csv": "dda20c3f2e85ff2e719b0fb046a0adbd44f536f06bd11e224e2cabe202fa423c",
+  "03_all_reviewed_gauges.csv": "4e81625bf0346d11c700d550a53f3fc270a43120b16e8b76c72b4b1f4af9ee72",
+  "04_certified_full_period.csv": "cc22f40560df886ccbb5970e5f680c42d1f59ca11e583750c6f83c3e298309e9",
+  "05_development_not_yet_audited.csv": "1d31a65855db1a21e046b30e7dc14a948ee5723dd9221655754cdd2d458d0a85",
+  "06_project_scope_inventory.csv": "3a3059fe34d821b46b63af272367403f688ad672758b069c4197bb42a54a6aeb",
+  "07_reason_dictionary.csv": "b12c81131dda39e79d808ab4cc14e9777cf88d50dbbaea494fb4d867d172b0e0",
+  "08_reach_screen_metrics.csv": "518ce878402b46342397a3b01a93bce7ad2c40042002454c3a44c11f4798a382"
+}

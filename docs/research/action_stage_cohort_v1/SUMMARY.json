@@ -1,0 +1,22 @@
+{
+  "registry_version": "action_stage_cohort_v1_20261126",
+  "project_scope": 4454,
+  "reviewed": 737,
+  "included_provisionally": 2,
+  "excluded_or_pending_reviewed": 735,
+  "certified_full_period": 0,
+  "development_not_audited": 3717,
+  "reviewed_primary_reasons": {
+    "REFERENCE_LINK_UNRESOLVED": 587,
+    "RECORDED_MAX_BELOW_ACTION": 147,
+    "KNOWN_OBSERVATION_QUALITY_HOLD": 1,
+    "SNAPSHOT_REFERENCE_SUPPORTED_AND_REACHED": 2
+  },
+  "numeric_reached": 590,
+  "numeric_nonreach": 147,
+  "numeric_reach_unknown": 0,
+  "source_reference_unresolved_count": 735,
+  "prediction_and_error_fields_used_for_inclusion": false,
+  "label_used_only_for_reach_evaluation": true,
+  "no_full_period_certification_claim": true
+}

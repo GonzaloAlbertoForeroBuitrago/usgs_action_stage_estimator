@@ -1,0 +1,38 @@
+{
+  "version": "action_stage_cohort_v1_20261126",
+  "scope": "737 reviewed prospective labels; 3717 development keys inventoried, not re-audited",
+  "review_unit": [
+    "state",
+    "site_id",
+    "selected_source_key",
+    "observation_period",
+    "threshold_snapshot"
+  ],
+  "primary_reason_priority": [
+    "KNOWN_OBSERVATION_QUALITY_HOLD",
+    "REACH_NOT_ASSESSABLE",
+    "RECORDED_MAX_BELOW_ACTION",
+    "REFERENCE_LINK_UNRESOLVED",
+    "SNAPSHOT_REFERENCE_SUPPORTED_AND_REACHED"
+  ],
+  "provisional_rule": "snapshot_reference_support AND recorded_max >= original_action_stage AND NOT known_quality_hold; finite internally valid summaries required",
+  "certified_rule": "provisional_rule AND historical_reference_certified",
+  "reach_is_numerical_until_reference_and_quality_confirmed": true,
+  "no_tolerance_ft": 0,
+  "prohibited_membership_inputs": [
+    "v15_stage_ft",
+    "v22_stage_ft",
+    "signed_error_ft",
+    "absolute_error_ft",
+    "target_hit",
+    "prediction_available"
+  ],
+  "label_used_in_retrospective_reach_screen_only": true,
+  "no_prediction_input_changes": true,
+  "no_error_based_exclusions": true,
+  "no_full_period_certification_from_snapshot_support": true,
+  "unresolved_is_not_proven_incompatible": true,
+  "tidal_domain_flag_separate": true,
+  "frozen_original_results_preserved": true,
+  "posthoc_screen_not_independent_validation": true
+}
