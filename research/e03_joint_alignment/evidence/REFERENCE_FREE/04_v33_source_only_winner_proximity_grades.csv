@@ -1,0 +1,13 @@
+band,diagnostic_grade,stations
+all_0_100,A_near_exact_joint_winner,295
+all_0_100,B_near_both_independent_winners,345
+all_0_100,C_near_one_signal_winner,1101
+all_0_100,D_supported_winners_elsewhere,1494
+all_0_100,E_no_supported_signal_winner,385
+all_0_100,Z_missing_v33_stage,97
+upper75_25_100,A_near_exact_joint_winner,124
+upper75_25_100,B_near_both_independent_winners,514
+upper75_25_100,C_near_one_signal_winner,1312
+upper75_25_100,D_supported_winners_elsewhere,1103
+upper75_25_100,E_no_supported_signal_winner,567
+upper75_25_100,Z_missing_v33_stage,97

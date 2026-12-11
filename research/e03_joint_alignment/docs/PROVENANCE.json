@@ -1,0 +1,40 @@
+{
+  "committed_file_sha256": {
+    "JOINT_RISING_WINDOWS_R1/scripts/e03_joint_original_windows.py": "c250133bd6785d8d9c6a82b8a77e99947f1fb19170095e3a20b23c2b834f8dab",
+    "JOINT_RISING_WINDOWS_R1/tests/test_joint_original_windows.py": "f9b6165694e5761f54934fcf247c1151a2ea0281eccfb20f4c98410fd2ab4c72",
+    "JOINT_SIGNAL_ALIGNMENT_AUDIT_R1/scripts/e03_signal_alignment_audit.py": "1be200f9c1ced7434b46bc49341c522a3231a98dc92d98853dcbaa7028ac1137",
+    "JOINT_SIGNAL_ALIGNMENT_AUDIT_R1/tests/test_signal_alignment.py": "76462b4f45db1f855cafb1b16ce5f15f6d1d3b45f1da287534ad586051418280"
+  },
+  "date_utc": "2026-12-10",
+  "do_not_commit": [
+    "tmp_work/",
+    "national_station_files/",
+    "raw_hydrographs/",
+    "source_ZIP_archives"
+  ],
+  "inputs_original_names_and_sha256": {
+    "alignment_national": {
+      "filename": "e03_JOINT_SIGNAL_ALIGNMENT_AUDIT_R1_NATIONAL_RESULTS.zip",
+      "sha256": "688452348106ba570355a9a53ec5f145830afd080d124eec605a53ee52edc324"
+    },
+    "alignment_national_review": {
+      "filename": "USGS_E03_JOINT_ALIGNMENT_NATIONAL_REVIEW_R1.zip",
+      "sha256": "1d8057719f4834c3a0b613ca23471207d047e676fba7ef0a1c63c2325fa54762"
+    },
+    "frozen_v33_national": {
+      "filename": "e03_v33_CONSERVATIVE_CONSENSUS_NATIONAL_RESULTS.zip",
+      "sha256": "a6882716b3f8cc3b04c8bfff15e5bc3e11e881c4c25ae02dfdd68858794af032"
+    },
+    "original_1ft_joint_national": {
+      "filename": "e03_JOINT_ORIGINAL_WINDOWS_R1_NATIONAL_RESULTS.zip",
+      "sha256": "ed36c748c6c149d88882b428fe7a121891cba2a7e03f47f35e46ed66046da5a9"
+    }
+  },
+  "model_selection_status": "V33 unchanged; diagnostic-only evidence checkpoint",
+  "original_derivatives_recalculated": false,
+  "reference_free_candidate_rows": 44604,
+  "release": "E03-JOINT-ALIGNMENT-COMMIT-R1",
+  "source_national_stations": 3717,
+  "source_processing_errors": 0,
+  "strict_evaluation_stations": 3163
+}

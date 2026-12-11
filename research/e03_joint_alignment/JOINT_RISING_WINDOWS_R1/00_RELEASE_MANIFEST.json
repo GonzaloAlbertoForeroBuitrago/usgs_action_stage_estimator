@@ -1,0 +1,54 @@
+{
+  "version": "E03-JOINT-ORIGINAL-1FT-BAND-R1-frozen-v32-adaptivep75",
+  "source_only_prediction": true,
+  "has_original_v32_windows": false,
+  "full_national_predictions_included": false,
+  "expected_stations": 3717,
+  "expected_processed_window_cache_stations": 3594,
+  "expected_unselected_event_stations": 123,
+  "source_v32_archive": "tmp_work/e03_v32_ADAPTIVE_SIGNED_NATIONAL_RESULTS.zip",
+  "original_window_qc": "tmp_work/e03_RISING_LIMB_ORIGINAL_WINDOW_NATIONAL_QC.zip",
+  "strict_reference_audit": "tmp_work/e03_v33_CANONICAL_REAUDIT_RESULTS.zip",
+  "files": [
+    {
+      "path": "README_START_HERE.md",
+      "bytes": 6809,
+      "sha256": "23d53dd29e6c7e245353596c72bf504c3fafcbc9f6db1ad48c6bd775e3160163"
+    },
+    {
+      "path": "VALIDATION.txt",
+      "bytes": 1439,
+      "sha256": "5e8b0a2dc2d8822aa82257e41207119c7a39afbd24631c7a03c3bdf9618f04a8"
+    },
+    {
+      "path": "docs/QUICK_TROUBLESHOOT.md",
+      "bytes": 1169,
+      "sha256": "27a203260a68dacc14f1a5e196e6f53a9822c82756c09895191aadc46c95ac7d"
+    },
+    {
+      "path": "docs/TECHNICAL_METHOD.md",
+      "bytes": 3504,
+      "sha256": "4185a5d2e982b14d32130bc46bcf5c2b2a5d2ca27da0dc4105641c71dc903088"
+    },
+    {
+      "path": "run_controls_mac.sh",
+      "bytes": 806,
+      "sha256": "1db1a3d0764d4f1179db4139241d55aebd72dc0ea7f2e649a0d63c6ed51bcb46"
+    },
+    {
+      "path": "run_national_mac.sh",
+      "bytes": 956,
+      "sha256": "eab77b7f2b5c0c2ff98891cf08bd6ac200f1a575ca33ce31a312317f46379128"
+    },
+    {
+      "path": "scripts/e03_joint_original_windows.py",
+      "bytes": 35435,
+      "sha256": "c250133bd6785d8d9c6a82b8a77e99947f1fb19170095e3a20b23c2b834f8dab"
+    },
+    {
+      "path": "tests/test_joint_original_windows.py",
+      "bytes": 6896,
+      "sha256": "f9b6165694e5761f54934fcf247c1151a2ea0281eccfb20f4c98410fd2ab4c72"
+    }
+  ]
+}

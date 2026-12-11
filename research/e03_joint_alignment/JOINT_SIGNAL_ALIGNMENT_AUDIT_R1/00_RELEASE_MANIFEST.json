@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "expected_full_inventory": 3717,
+  "expected_strict_cohort": 3163,
+  "files_sha256": {
+    "README_START_HERE.md": "1241a80d80417c0affadf394329149edca08d35b58326e0368a28a951071a02a",
+    "docs/VALIDATION_AND_PROVENANCE.md": "462f5dc57c09706077d1b2f586fbad9b4695ccf5296fae358b00d8ee7544516f",
+    "run_controls_mac.sh": "7f7e7e248c67ab2d9ba143b67479c025c56850a525e2444013f7a2a9738eeaf1",
+    "run_national_mac.sh": "eb6167042ce1c3939722838333fb36025f47e3028a83aa7d51fdb6a6e6c37581",
+    "scripts/e03_signal_alignment_audit.py": "1be200f9c1ced7434b46bc49341c522a3231a98dc92d98853dcbaa7028ac1137",
+    "tests/test_signal_alignment.py": "76462b4f45db1f855cafb1b16ce5f15f6d1d3b45f1da287534ad586051418280"
+  },
+  "fixed_event_support": 3,
+  "fixed_water_year_support": 2,
+  "lower_rising_limb_filter": "full 0-100% vs fully contained 25-100%",
+  "release": "E03-JOINT-SIGNAL-ALIGNMENT-AUDIT-R1",
+  "required_existing_sources": [
+    "tmp_work/JOINT_RISING_WINDOWS_R1/scripts/e03_joint_original_windows.py",
+    "tmp_work/e03_v32_ADAPTIVE_SIGNED_NATIONAL_RESULTS.zip",
+    "tmp_work/e03_JOINT_ORIGINAL_WINDOWS_R1_NATIONAL_RESULTS.zip",
+    "tmp_work/e03_v33_CANONICAL_REAUDIT_RESULTS.zip"
+  ],
+  "source_reuse": "Original R1 window geometry and event-level Q50 thresholds; no derivatives recalculated",
+  "status": "source-only research diagnostic; retrospective evaluation separated; not production",
+  "validation": "10 unit tests passed; 4-station integration smoke with synthetic subsampled caches and separately patched temporary reference only; real national run not executed here"
+}

@@ -1,0 +1,3 @@
+band,stations,first_supported,second_supported,both_independently_supported,exact_joint_supported,both_independent_but_no_joint,no_joint_and_zero_nearest_gap,no_joint_and_gap_le_half_ft,no_joint_and_gap_gt_half_ft,reported_gap_missing
+all_0_100,3717,3190,3089,3044,980,2064,1601,1737,327,0
+upper75_25_100,3717,2927,2055,1929,187,1742,1181,1329,413,0

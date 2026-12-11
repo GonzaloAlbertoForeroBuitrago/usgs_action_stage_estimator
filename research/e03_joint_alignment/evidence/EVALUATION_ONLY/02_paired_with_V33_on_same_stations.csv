@@ -1,0 +1,13 @@
+band,method,matched_stations,candidate_preferred,v33_preferred,candidate_within5,v33_within5,candidate_below_minus5,v33_below_minus5,candidate_above_plus5,v33_above_plus5,candidate_recovers_v33,candidate_regresses_v33
+all_0_100,first_exact,2817,1676,1857,1853,2297,957,479,7,41,58,502
+all_0_100,second_exact,2730,1215,1812,1579,2231,1084,461,67,38,68,720
+all_0_100,joint_exact,887,496,658,514,747,373,132,0,8,12,245
+all_0_100,joint_bin_1ft,1043,566,769,604,871,439,161,0,11,14,281
+all_0_100,joint_bin_1ft_shift05,1058,604,777,665,879,393,169,0,10,16,230
+all_0_100,joint_same_bin_1ft,1145,622,832,669,949,476,185,0,11,15,295
+upper75_25_100,first_exact,2614,1658,1726,1953,2140,649,435,12,39,90,277
+upper75_25_100,second_exact,1815,1000,1273,1539,1578,188,220,88,17,94,133
+upper75_25_100,joint_exact,164,126,131,146,150,18,13,0,1,6,10
+upper75_25_100,joint_bin_1ft,223,159,184,197,206,26,16,0,1,7,16
+upper75_25_100,joint_bin_1ft_shift05,222,150,178,203,203,19,18,0,1,7,7
+upper75_25_100,joint_same_bin_1ft,245,170,202,218,227,27,17,0,1,7,16
