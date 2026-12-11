@@ -1,0 +1,9 @@
+{
+  "feature_source_id": "EXAMPLE_ONLY_NOT_NEW_INDEPENDENT_EVIDENCE",
+  "v27_producer": "frozen V27 Coverage stage features",
+  "v20_producer": "frozen V20 stage-bin P75 features",
+  "noaa_used_in_stage_generation": false,
+  "same_stage_basis_verified": true,
+  "units": "ft",
+  "note": "Synthetic/example interface smoke test. Verify production stage basis independently before real-data use."
+}

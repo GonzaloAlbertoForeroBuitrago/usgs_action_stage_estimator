@@ -1,0 +1,20 @@
+{
+  "research_release": "E03-V33-FINAL-RESEARCH-R1",
+  "source_file_sha256": "f4dee2c3caa3fe2d70ef28ce20d8c7d8a4079e26b975ac6ce6b3874a7d929dbe",
+  "frozen_v31_source_zip_sha256": "13c1653443235e3f57f70c0aa27dc50cefb5426a03f917efd283d71e4cf2e941",
+  "upstream_from_V31_members": [
+    "REFERENCE_FREE/V31/01_reference_free_national_predictions.csv.gz",
+    "REFERENCE_FREE/INPUTS/V27_FULL_SPECTRUM_NOAA_FREE.zip",
+    "REFERENCE_FREE/INPUTS/V31_MULTISIGNAL_ATLAS.zip"
+  ],
+  "V20_candidate_type": "V20_stage_bin_p75_all",
+  "frozen_weights": {
+    "v27": 0.75,
+    "v20": 0.25
+  },
+  "canonical_strict_cohort": 3163,
+  "strict_valid_V33": 3120,
+  "strict_missing_V33": 43,
+  "independent_external_validation": "not_completed",
+  "not_operational": true
+}

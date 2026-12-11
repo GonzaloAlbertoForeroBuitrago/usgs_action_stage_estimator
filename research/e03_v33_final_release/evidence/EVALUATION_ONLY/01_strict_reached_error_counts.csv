@@ -1,0 +1,3 @@
+cohort,method,scheduled,valid,missing,missing_prediction,missing_reference,below_minus5,minus5_to_zero_inclusive,strict_minus5_to_zero,exact_minus5,exact_zero,zero_to_plus5,above_plus5,within_plusminus5,min_error_ft,max_error_ft,median_error_ft
+reached_P00_strict_datum_screened,v27_coverage,3163,3120,43,43,0,537,2089,2084,5,6,440,48,2535,-24.655,17.415,-2.120000000000001
+reached_P00_strict_datum_screened,v33_consensus,3163,3120,43,43,0,496,2105,2105,0,0,478,41,2583,-24.30875,13.26625,-1.9698750000000005
