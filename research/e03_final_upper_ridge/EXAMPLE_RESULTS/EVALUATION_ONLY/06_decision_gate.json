@@ -1,0 +1,7 @@
+{
+  "experiment_status": "RETROSPECTIVE_EVALUATION_ONLY",
+  "if_failed": "Retain V33 as final research-stage estimator; do not retune this challenger",
+  "independent_validation_completed": false,
+  "retrospective_dominance": false,
+  "rule_sha256": "9a23220337f8df78e4d68628c41d14f820b577a8c19c3a24877d51d5b6041b92"
+}

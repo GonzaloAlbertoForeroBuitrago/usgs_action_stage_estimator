@@ -1,0 +1,20 @@
+{
+  "frozen_rule": {
+    "LOCAL_RADIUS_FT": 1.0,
+    "MIN_FIRST_RANK_GAIN": 0.025,
+    "MIN_JOINT_EVENTS": 5,
+    "MIN_RECURRENCE_GAIN": 0.05,
+    "MIN_SECOND_RANK_GAIN": 0.025,
+    "MIN_WATER_YEARS": 3,
+    "PAIR_CENTER_TOL_FT": 0.5,
+    "UPPER_MAX_FT": 8.0,
+    "UPPER_MIN_FT": 1.0
+  },
+  "noaa_input_used": false,
+  "physical_caveat": "V20 cross-width concentrations may involve overlapping floods; multiple widths are not independent event replication.",
+  "prediction_csv_sha256": "aed1221eede8f42fcb30fd0192ef34b5953d4fea92738b9c062a7ff5d22b3451",
+  "selection_codes_are_not_calibrated_to_NOAA": true,
+  "v31_source_sha256": "13c1653443235e3f57f70c0aa27dc50cefb5426a03f917efd283d71e4cf2e941",
+  "v33_source_sha256": "a6882716b3f8cc3b04c8bfff15e5bc3e11e881c4c25ae02dfdd68858794af032",
+  "version": "E03-FINAL-UPPER-RIDGE-R1-FROZEN-2026-12-11"
+}

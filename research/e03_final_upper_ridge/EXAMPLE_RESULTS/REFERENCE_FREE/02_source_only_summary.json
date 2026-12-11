@@ -1,0 +1,20 @@
+{
+  "abstain": 97,
+  "decisions": {
+    "no_bounded_upper_region": 1151,
+    "no_joint_dominance_over_local_regions": 1446,
+    "no_qualified_local_comparator": 307,
+    "no_qualified_v20_regions": 242,
+    "upper_ridge_joint_dominant_crosswidth": 166,
+    "upper_signals_not_persistent_across_widths": 308,
+    "v33_abstained": 97
+  },
+  "eligible_v20_regions": 254503,
+  "scheduled": 3717,
+  "selection_used_noaa": false,
+  "upper_selected": 166,
+  "v33_retained": 3454,
+  "v33_weights_unchanged": true,
+  "valid_challenger": 3620,
+  "valid_v33": 3620
+}
