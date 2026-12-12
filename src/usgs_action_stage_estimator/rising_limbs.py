@@ -8,11 +8,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-EVENT = "event_row flow_start flow_peak rise_observed_usable rise_n".split()
-LINK = "event_row time_utc observation_row stage_ft segment_id gap_before".split()
-LINK.append("in_rise")
-BOUNDARY = "segment_id date_start date_peak flow_start flow_peak".split()
-STAGE = "segment_id datetime Stage_ft".split()
+EVENT = ["event_row", "flow_start", "flow_peak", "rise_observed_usable", "rise_n"]
+LINK = [
+    "event_row",
+    "time_utc",
+    "observation_row",
+    "stage_ft",
+    "segment_id",
+    "gap_before",
+    "in_rise",
+]
+BOUNDARY = ["segment_id", "date_start", "date_peak", "flow_start", "flow_peak"]
+STAGE = ["segment_id", "datetime", "Stage_ft"]
 
 
 def _check(ok, message):
