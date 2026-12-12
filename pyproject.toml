@@ -1,19 +1,15 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "usgs-action-stage-estimator"
-version = "0.2.0"
-description = "Research tools for reference-free USGS recurrent-stage estimation and NOAA Action Stage evaluation"
+version = "0.3.1"
+description = "Research estimates from station-local rising limbs, stage-rise rates and acceleration"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 readme = "README.md"
-
-authors = [
-    { name = "Gonzalo Forero Buitrago" }
-]
-
+authors = [{ name = "Gonzalo Forero Buitrago" }]
 dependencies = [
     "numpy>=2.0,<3",
     "pandas>=2.3,<3",
@@ -21,21 +17,18 @@ dependencies = [
     "usgs-stage-peaks==0.3.1",
 ]
 
+[project.urls]
+Repository = "https://github.com/GonzaloAlbertoForeroBuitrago/usgs_action_stage_estimator"
+
 [project.optional-dependencies]
-dev = [
-    "pytest>=8",
-    "build",
-    "twine",
-]
+dev = ["pytest>=8", "build", "twine"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-usgs_action_stage_estimator = [
-    "data/*.parquet",
-    "data/*.json",
-]
+usgs_action_stage_estimator = ["data/*.parquet", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["research/standalone"]
