@@ -49,3 +49,23 @@ python -m twine check dist/*
 ```
 
 The portable suite excludes four local-data cases as in repository CI. See [the research record](https://github.com/GonzaloAlbertoForeroBuitrago/usgs_action_stage_estimator/blob/main/docs/BLIND_RISING_LIMBS.md) for the experiment, limitations and release checklist. License: Apache-2.0.
+
+
+## Optional post-0.3.1 development strategy
+
+On the development branch only, version 0.3.2.dev0 provides an explicitly
+opt-in historical P80/cap4 midpoint and descriptive year-stability grade:
+
+```python
+from usgs_action_stage_estimator.experimental_stage import estimate_experimental_stage
+
+result = estimate_experimental_stage(
+    verified_original_event_frame,
+    from_utc="2019-01-01T00:00:00Z",
+    until_utc="2023-01-01T00:00:00Z",
+)
+```
+
+This is not a change to the published OR_strict rising-limb estimator and
+does not claim to identify bankfull or a guaranteed Action Stage. Read
+[the opt-in preview contract](docs/research/POST_0_3_1_PREVIEW_API.md).
