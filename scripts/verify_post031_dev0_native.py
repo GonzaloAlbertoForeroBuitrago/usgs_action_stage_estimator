@@ -21,10 +21,6 @@ SCRIPT = Path(__file__).resolve()
 SOURCE = SCRIPT.parents[1] / "src"
 sys.path.insert(0, str(SOURCE))
 
-from usgs_action_stage_estimator.experimental_stage import (  # noqa: E402
-    estimate_experimental_stage,
-)
-
 EXPECTED_NATIVE = "155694564d3991b560df4599a794e27d470fc18f485c6d37b1cfb63f3931d858"
 EXPECTED_CHRONO = "29d549ffab14eb6a52f36edd3bd7ca3f5c934ff13c7a78470bd98139ede06325"
 
@@ -56,6 +52,10 @@ def _close(actual, recorded, name: str, site: str) -> None:
 
 
 def main() -> None:
+    from usgs_action_stage_estimator.experimental_stage import (
+        estimate_experimental_stage,
+    )
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--review", type=Path, required=True)
