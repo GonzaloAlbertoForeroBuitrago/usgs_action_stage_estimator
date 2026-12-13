@@ -2,6 +2,19 @@
 
 All notable package changes are documented here.
 
+## 0.3.2.dev0 — development branch only, not published
+
+- Added the explicit opt-in P80/cap4 historical stage midpoint estimator and
+  uncalibrated A/B/C/D temporal stability grade.
+- The historical period is specified with UTC start/end boundaries; the
+  candidate is calculated before future-year observations or Action Stage
+  values can enter post-seal evaluation.
+- Preserved existing 0.3.1 rising-limb functions, source provenance contracts,
+  default OR_strict selection and detector dependency.
+- Added parity, no-reference and future-information-isolation tests.
+- This is deterministic hydrological/statistical research, not a trained model,
+  a validated bankfull stage, or a published release.
+
 ## 0.2.0
 
 ### Added
