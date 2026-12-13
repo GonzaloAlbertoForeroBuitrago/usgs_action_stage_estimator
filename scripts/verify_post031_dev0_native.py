@@ -111,12 +111,13 @@ def main() -> None:
             raise RuntimeError(f"Original source event Parquet changed: {site}")
         events, _storage = chrono.read_date_partition(source_path, "train")
         result = estimate_experimental_stage(
-            events,
-            from_utc="2019-01-01T00:00:00Z",
-            until_utc="2023-01-01T00:00:00Z",
+            events, from_utc="2019-01-01T00:00:00Z", until_utc="2023-01-01T00:00:00Z"
         )
         recorded = ledger[station]
-        if result["status"] != recorded["status"] or result["grade"] != recorded["grade"]:
+        if (
+            result["status"] != recorded["status"]
+            or result["grade"] != recorded["grade"]
+        ):
             raise AssertionError(f"{site}: status or grade differs from seal")
         for current, historical in (
             ("eligible", "train_eligible"),
