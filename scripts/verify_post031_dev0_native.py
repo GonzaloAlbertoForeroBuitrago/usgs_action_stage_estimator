@@ -78,24 +78,10 @@ def main() -> None:
         EXPECTED_CHRONO,
         "post031_original_chrono",
     )
-    with zipfile.ZipFile(review) as archive:
-        if archive.testzip() is not None:
-            raise RuntimeError("Corrupt chronological review archive")
-        seal = json.loads(archive.read("blind_seal.json"))
-        saved = archive.read("train_blind_predictions.csv")
-        if seal["station_count"] != 3163 or _sha(saved) != seal["train_blind_sha256"]:
-            raise RuntimeError("Saved blind prediction seal mismatch")
-        if seal["action_stage_used"] or seal["future_rows_used"]:
-            raise RuntimeError("Source prediction seal is not blind")
-        ledger = {}
-        for record in csv.DictReader(io.StringIO(saved.decode("utf-8"))):
-            key = record["state"], record["site_id"]
-            if key in ledger:
-                raise ValueError(f"Duplicate sealed station {key}")
-            ledger[key] = record
     e03, jobs = native.roster(root)
-    if len(jobs) != 3163 or len(ledger) != 3163:
-        raise RuntimeError("Frozen cohort is not 3163 stations")
+    if len(jobs) != 3163:
+        raise RuntimeError("Frozen source cohort is not 3163 stations")
+    blind = []
 
     for index, station, inventory in jobs[: args.limit]:
         site = f"{station[0]}/{station[1]}"
@@ -113,6 +99,26 @@ def main() -> None:
         result = estimate_experimental_stage(
             events, from_utc="2019-01-01T00:00:00Z", until_utc="2023-01-01T00:00:00Z"
         )
+        blind.append((index, station, result))
+    # The new candidate and grade are computed before any prior stage is read.
+    # Read only the two sealed BLIND archive members; do not scan scored files.
+    with zipfile.ZipFile(review) as archive:
+        seal = json.loads(archive.read("blind_seal.json"))
+        saved = archive.read("train_blind_predictions.csv")
+        if seal["station_count"] != 3163 or _sha(saved) != seal["train_blind_sha256"]:
+            raise RuntimeError("Saved blind prediction seal mismatch")
+        if seal["action_stage_used"] or seal["future_rows_used"]:
+            raise RuntimeError("Original prediction seal is not reference-free")
+        ledger = {}
+        for record in csv.DictReader(io.StringIO(saved.decode("utf-8"))):
+            key = record["state"], record["site_id"]
+            if key in ledger:
+                raise ValueError(f"Duplicate saved station {key}")
+            ledger[key] = record
+    if len(ledger) != 3163:
+        raise RuntimeError("Saved blind cohort is not 3163 stations")
+    for index, station, result in blind:
+        site = f"{station[0]}/{station[1]}"
         recorded = ledger[station]
         if (
             result["status"] != recorded["status"]
