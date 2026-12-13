@@ -36,9 +36,7 @@ def _events(years=range(2019, 2023), per_year=16):
 
 def _estimate(events):
     return estimate_experimental_stage(
-        events,
-        from_utc="2019-01-01T00:00:00Z",
-        until_utc="2023-01-01T00:00:00Z",
+        events, from_utc="2019-01-01T00:00:00Z", until_utc="2023-01-01T00:00:00Z"
     )
 
 
@@ -129,15 +127,11 @@ def test_public_031_interfaces_still_exist():
 def test_invalid_period_rejected():
     with pytest.raises(ValueError, match="positive"):
         estimate_experimental_stage(
-            _events(),
-            from_utc="2024-01-01T00:00:00Z",
-            until_utc="2023-01-01T00:00:00Z",
+            _events(), from_utc="2024-01-01T00:00:00Z", until_utc="2023-01-01T00:00:00Z"
         )
     with pytest.raises(ValueError, match="UTC-aware"):
         estimate_experimental_stage(
-            _events(),
-            from_utc="2019-01-01",
-            until_utc="2023-01-01",
+            _events(), from_utc="2019-01-01", until_utc="2023-01-01"
         )
 
 

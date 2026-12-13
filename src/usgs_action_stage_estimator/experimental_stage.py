@@ -51,9 +51,7 @@ def _safe_columns(frame: pd.DataFrame, required: set[str]) -> None:
         raise ValueError(f"Action Stage or previous estimates prohibited: {unsafe}")
 
 
-def _eligible(
-    events: pd.DataFrame, *, from_utc: str, until_utc: str
-) -> pd.DataFrame:
+def _eligible(events: pd.DataFrame, *, from_utc: str, until_utc: str) -> pd.DataFrame:
     """Filter years before calculating any station percentile or event cap."""
     _safe_columns(events, set(_SOURCE_COLUMNS))
     start = pd.Timestamp(from_utc)
@@ -76,9 +74,7 @@ def _eligible(
     if selected.event_row.isna().any() or selected.event_row.duplicated().any():
         raise ValueError("Missing or repeated selected event ID")
     if selected.empty:
-        return pd.DataFrame(
-            columns=["event_row", "start_ft", "peak_ft", "year"]
-        )
+        return pd.DataFrame(columns=["event_row", "start_ft", "peak_ft", "year"])
     h0 = selected.flow_start.to_numpy(float)
     h1 = selected.flow_peak.to_numpy(float)
     usable = selected.rise_observed_usable.fillna(False).astype(bool).to_numpy()
@@ -87,10 +83,7 @@ def _eligible(
     good = usable & finite & (rise > 1.0)
     borderline = np.flatnonzero(usable & finite & (np.abs(rise - 1) <= 1e-10))
     for k in borderline:
-        good[k] = (
-            Decimal(str(float(h1[k]))) - Decimal(str(float(h0[k])))
-            > Decimal("1")
-        )
+        good[k] = Decimal(str(float(h1[k]))) - Decimal(str(float(h0[k]))) > Decimal("1")
     return pd.DataFrame(
         {
             "event_row": selected.event_row.to_numpy()[good],
